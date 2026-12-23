@@ -1,0 +1,30 @@
+{
+  "name": "darklands-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Darklands — Орда теней",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis portable",
+    "cap:sync": "cap sync android",
+    "android:debug": "cd android && gradlew assembleDebug"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.1",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/core": "^6.2.1"
+  },
+  "build": {
+    "appId": "com.darklands.game",
+    "productName": "Darklands",
+    "directories": { "output": "dist" },
+    "files": ["desktop/**/*", "game/**/*", "package.json"],
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}

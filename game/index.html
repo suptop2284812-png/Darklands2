@@ -1,0 +1,1903 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Darklands — Орда теней</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;height:100dvh;margin:0;overscroll-behavior:none} body{background:#080d0c;color:#eee5cf;font-family:Georgia,serif;overflow:hidden;position:fixed;inset:0;touch-action:none}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;cursor:crosshair;touch-action:none}
+#hud{position:fixed;top:14px;left:14px;pointer-events:none;text-shadow:2px 2px #000}
+.panel{background:linear-gradient(145deg,#17231feF,#0a100ff2);border:1px solid #a28a5b;padding:11px 15px;box-shadow:0 5px 22px #000b,inset 0 1px #d8c28a24;border-radius:5px;backdrop-filter:blur(5px)}
+.title{font-size:21px;color:#d6b66b;letter-spacing:2px}
+.stat{font-size:14px;margin-top:5px}
+.bar{width:210px;height:12px;background:linear-gradient(#130f0d,#30251d);border:1px solid #a38a5a;margin-top:4px;box-shadow:inset 0 1px 3px #000;border-radius:3px;overflow:hidden}
+.fill{height:100%;transition:width .15s}
+#hp{background:linear-gradient(90deg,#7e211e,#e15b42);box-shadow:0 0 8px #d34b3b99}
+#xp{background:linear-gradient(90deg,#8a6324,#f2d36e);box-shadow:0 0 8px #e6bb4e88}
+#enemyInfo{position:fixed;top:14px;right:14px;text-align:right;pointer-events:none;min-width:145px}
+#controls{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#101615dc;border:1px solid #645339;padding:8px 14px;font-size:12px;color:#c5b99c;text-align:center;pointer-events:none;white-space:nowrap}
+#overlay{position:fixed;inset:0;background:#050909e8;display:flex;align-items:center;justify-content:center;z-index:5;padding:0;touch-action:manipulation}
+.modal{background:#171b17;border:2px solid #927343;padding:30px;text-align:center;width:min(460px,92vw);box-shadow:0 0 60px #000}
+h1{color:#d8b76d;letter-spacing:3px;margin:0 0 8px;font-size:32px}
+h2{color:#d8b76d}
+p{color:#c3bba5;line-height:1.5}
+button{background:#554027;border:1px solid #b39255;color:#f1dfb5;padding:12px 18px;font:bold 15px Georgia;cursor:pointer;margin:6px}
+button:hover{background:#806039}
+.upgrades{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.upgrades button{text-align:left}
+.small{font-size:12px;color:#988d76}
+#levelup,#gameover{display:none}
+#soulsInventory{position:fixed;right:18px;bottom:18px;width:174px;height:174px;z-index:4;pointer-events:none}
+.inv-slot{position:absolute;width:62px;height:62px;margin:0;padding:3px;border:2px solid #8a7958;background:linear-gradient(145deg,#2c3029,#090d0d);box-shadow:0 3px 12px #000b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;pointer-events:auto;touch-action:manipulation}
+.inv-slot.selected{border-color:#e5c16e;box-shadow:0 0 12px #d4a84e88}
+.inv-top{left:56px;top:0}.inv-left{left:0;top:56px}.inv-right{right:0;top:56px}.inv-bottom{left:56px;bottom:0}
+.slot-key{position:absolute;top:2px;left:4px;font:10px Arial;color:#d4bd87}
+.slot-icon{font-size:25px;line-height:30px;text-shadow:0 2px 3px #000}
+.inv-slot b{font:10px Arial;color:#f1dfb5;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%);font-size:26px;color:#e6c46e;text-shadow:2px 3px #000;pointer-events:none;opacity:0;transition:opacity .3s}
+#mobileControls{display:none;position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));height:150px;z-index:10;pointer-events:none}
+#stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:0;width:124px;height:124px;border-radius:50%;background:#c9b17a30;border:2px solid #d2bd805c;pointer-events:auto;touch-action:none}
+#stickKnob{position:absolute;width:52px;height:52px;left:34px;top:34px;border-radius:50%;background:#d7c18a99;border:2px solid #e8d6a5}
+#mobileAttack{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:8px;width:78px;height:78px;border-radius:50%;font-size:30px;pointer-events:auto;touch-action:none}
+#mobileInteract{position:absolute;right:112px;bottom:24px;min-height:48px;padding:12px 10px;font-size:12px;pointer-events:auto;display:none;touch-action:manipulation}
+#mobilePause{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:100px;width:48px;height:48px;padding:4px;margin:0;font-size:18px;pointer-events:auto;touch-action:manipulation}
+@media (pointer:coarse),(max-width:760px){
+ #mobileControls{display:block}
+ #hud{top:6px;left:6px;transform:scale(.82);transform-origin:top left}
+ .panel{padding:7px 9px}
+ .bar{width:150px;height:9px}
+ #enemyInfo{top:6px;right:6px;font-size:11px;padding:7px}
+ #controls{display:none}
+ #toast{font-size:20px;top:38%}
+ #soulsInventory{right:8px;bottom:154px;transform:scale(.78);transform-origin:bottom right}
+ .modal{padding:20px 14px}
+ #start.modal{width:100vw;height:100vh;height:100dvh;max-width:none;border:0;box-shadow:none}
+ h1{font-size:26px}
+}
+
+#start.modal{width:100vw;height:100vh;height:100dvh;max-width:none;padding:0;display:flex;position:relative;overflow:hidden;text-align:left;background:
+ radial-gradient(ellipse at 75% 45%,#344b45 0%,#172522 38%,#080d0d 78%);
+ border:3px ridge #8b7651;box-shadow:0 0 0 7px #080b0a,0 0 80px #000}
+#start:before{content:"";position:absolute;inset:0;background:
+ linear-gradient(90deg,#080d0df5 0%,#0b1110df 38%,#0b111055 68%,#05090955 100%),
+ repeating-linear-gradient(165deg,transparent 0 80px,#aab49b08 82px 84px);
+ pointer-events:none}
+.menu-left{position:relative;z-index:2;width:50%;min-width:340px;padding:clamp(30px,6vw,72px) clamp(28px,4vw,64px);display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#080d0df2,#111714dd);border-right:3px ridge #746044}
+.menu-logo{font-size:clamp(40px,6.2vw,72px);font-weight:bold;letter-spacing:4px;color:#e3c47b;text-shadow:0 3px #4c2c16,0 0 24px #c28b42;line-height:1}
+.menu-sub{color:#a98c55;letter-spacing:6px;font-size:15px;margin:16px 0 38px}
+.menu-copy{font-size:clamp(15px,1.35vw,19px);line-height:1.65;color:#c5b99d}
+.menu-play{margin:28px 0 0!important;width:100%;background:linear-gradient(#315c85,#132d4a)!important;border:2px ridge #a5a17e!important;letter-spacing:2px}
+.menu-play:hover{filter:brightness(1.3)}
+.menu-play{min-height:72px;font-size:22px;touch-action:manipulation;position:relative;z-index:5}
+.menu-hint{font-size:11px;color:#8f927f;margin-top:18px}
+.menu-scene{position:absolute;inset:0 0 0 50%;overflow:hidden;background:
+ radial-gradient(ellipse at 65% 85%,#68705a 0%,transparent 35%),
+ linear-gradient(160deg,transparent 45%,#111b19 46%,#34413a 49%,#101817 64%,#080d0d 100%)}
+.menu-mountains{position:absolute;inset:0;background:
+ linear-gradient(140deg,transparent 34%,#293b38 34.5%,#1a2a28 48%,transparent 48.5%),
+ linear-gradient(35deg,transparent 48%,#3b4b42 48.5%,#182522 66%,transparent 66.5%);
+ opacity:.8}
+.flag-pole{position:absolute;right:26%;top:16%;height:65%;width:7px;background:linear-gradient(90deg,#29251e,#a08a5b,#28251f);transform:rotate(4deg);box-shadow:2px 3px 6px #000}
+.flag-cloth{position:absolute;top:3%;left:5px;width:clamp(105px,17vw,190px);height:clamp(135px,23vw,245px);transform-origin:left top;clip-path:polygon(0 0,100% 5%,96% 100%,0 87%);background:
+ radial-gradient(ellipse at 52% 42%,#9b3b2e 0 13%,transparent 14%),
+ linear-gradient(90deg,#581e1c,#a73529 35%,#7d201e 75%,#3a1718);
+ border:2px solid #6f3928;box-shadow:8px 10px 20px #000;animation:flagWave 3.2s ease-in-out infinite}
+.flag-cloth:before{content:"☠";position:absolute;inset:27% 0 auto;text-align:center;font-size:clamp(32px,5vw,55px);color:#d5a56b;text-shadow:0 2px #321512}
+.flag-cloth:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 14px,#160c0c3b 15px 19px);mix-blend-mode:multiply}
+@keyframes flagWave{0%,100%{transform:perspective(500px) rotateY(-12deg) skewY(1deg)}50%{transform:perspective(500px) rotateY(13deg) skewY(-2deg)}}
+#shop{display:none;width:min(760px,94vw);max-height:88vh;overflow:auto;text-align:left}
+.shop-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shop-balance{color:#f0ca66;font-size:18px;white-space:nowrap}
+.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.shop-item{background:linear-gradient(145deg,#17201b,#0b100f);border:1px solid #806744;padding:12px;text-align:left;min-width:0;display:grid;grid-template-columns:82px 1fr;column-gap:12px;align-items:center}
+.weapon-icon{width:82px;height:108px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse,#4c4936 0%,#171c17 68%,#0b100e 100%);border:1px solid #6c593d;grid-row:span 2}
+.weapon-icon svg{width:74px;height:96px;filter:drop-shadow(2px 4px 3px #000)}
+.shop-item h3,.shop-item p,.shop-item button{grid-column:2}
+.shop-item h3{align-self:end}
+.shop-item button{align-self:start}
+.shop-item h3{margin:0 0 6px;color:#e0c17a;font-size:17px}
+.shop-item p{font-size:12px;margin:4px 0;line-height:1.4}
+.shop-item button{width:100%;margin:8px 0 0;padding:9px}
+.shop-item .price{color:#f0ca66}
+#shopClose{display:block;margin:10px auto 0}
+@media(max-width:650px){
+ .shop-item{grid-template-columns:66px 1fr;column-gap:8px;padding:9px}
+ .weapon-icon{width:66px;height:94px}
+ .weapon-icon svg{width:60px;height:84px}
+ #start.modal{height:100vh;height:100dvh;width:100vw}
+ .menu-left{width:66%;min-width:0;padding:22px 18px;background:linear-gradient(90deg,#080d0df5,#111714e8 82%,#11171499)}
+ .menu-scene{left:40%;opacity:.72}
+ .menu-logo{font-size:34px}
+ .menu-copy{font-size:12px}
+ .menu-sub{margin:8px 0 18px}
+ .shop-grid{grid-template-columns:1fr}
+ #shop{padding:16px}
+}
+
+
+/* Expanded Souls-style weapon wheel, moved to the left */
+#soulsInventory{
+ position:fixed!important;left:22px!important;right:auto!important;bottom:22px!important;
+ width:244px!important;height:244px!important;transform:none!important;
+ z-index:12!important;filter:drop-shadow(0 5px 12px #000b)
+}
+#soulsInventory .inv-slot{
+ width:88px!important;height:88px!important;border-width:3px!important;
+ background:linear-gradient(145deg,#34382e,#090d0d 72%)!important;
+}
+#soulsInventory .inv-top{left:78px!important;top:0!important}
+#soulsInventory .inv-left{left:0!important;top:78px!important}
+#soulsInventory .inv-right{right:0!important;top:78px!important}
+#soulsInventory .inv-bottom{left:78px!important;bottom:0!important}
+#soulsInventory .slot-icon{font-size:36px!important;line-height:43px!important}
+#soulsInventory .slot-key{font-size:13px!important}
+#soulsInventory .inv-slot b{font-size:12px!important;max-width:78px!important}
+@media (pointer:coarse),(max-width:760px){
+ #soulsInventory{left:8px!important;right:auto!important;bottom:150px!important;width:204px!important;height:204px!important;transform:scale(.88)!important;transform-origin:bottom left!important}
+ #soulsInventory .inv-slot{width:74px!important;height:74px!important}
+ #soulsInventory .inv-top{left:65px!important;top:0!important}
+ #soulsInventory .inv-left{left:0!important;top:65px!important}
+ #soulsInventory .inv-right{right:0!important;top:65px!important}
+ #soulsInventory .inv-bottom{left:65px!important;bottom:0!important}
+ #soulsInventory .slot-icon{font-size:30px!important;line-height:35px!important}
+}
+
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+ <div class="panel">
+  <div class="title">⚔ DARKLANDS</div>
+  <div class="stat">Уровень: <b id="level">1</b> | Убийства: <b id="kills">0</b></div>
+  <div class="stat">Здоровье: <b id="hptext">120 / 120</b></div>
+  <div class="bar"><div id="hp" class="fill" style="width:100%"></div></div>
+  <div class="stat">Опыт: <b id="xptext">0 / 100</b></div>
+  <div class="bar"><div id="xp" class="fill" style="width:0%"></div></div>
+  <div class="stat">Монеты: <b id="coins">0</b> | Урон: <b id="dmg">30</b> | Скорость: <b id="speed">3.0</b></div>
+  <div class="stat">Атака: <b id="attackStatus">Готова</b></div>
+ </div>
+</div>
+
+<div id="enemyInfo" class="panel">
+ <div style="color:#d8bd7a;letter-spacing:2px">ЗЕМЛИ ЗАБЫТЫХ</div>
+ <div class="stat">Врагов: <b id="enemycount">0</b></div>
+</div>
+
+<div id="controls">
+ WASD / СТРЕЛКИ — движение | ПРОБЕЛ / ЛКМ — атака | ESC / F9 — пауза
+</div>
+<div id="soulsInventory" aria-label="Инвентарь">
+ <button class="inv-slot inv-top" id="slotHeal" title="4 / X — Зелье лечения"><span class="slot-key">4 / X</span><span class="slot-icon">✚</span><b id="healCount">0</b></button>
+ <button class="inv-slot inv-left selected" id="slotSword" title="1 — Меч"><span class="slot-key">1</span><span class="slot-icon">⚔</span><b id="swordName">Меч</b></button>
+ <button class="inv-slot inv-right" id="slotBow" title="2 — Лук"><span class="slot-key">2</span><span class="slot-icon">🏹</span><b id="arrowCount">0</b></button>
+ <button class="inv-slot inv-bottom" id="slotStrength" title="3 / Z — Зелье силы"><span class="slot-key">3 / Z</span><span class="slot-icon">♜</span><b id="strengthCount">0</b></button>
+</div>
+<div id="toast"></div>
+<div id="mobileControls">
+ <div id="stick"><div id="stickKnob"></div></div>
+ <button id="mobileAttack" aria-label="Атака">⚔</button>
+ <button id="mobileInteract" type="button">E · ДЕЙСТВИЕ</button>
+ <button id="mobilePause" aria-label="Пауза">Ⅱ</button>
+</div>
+
+<div id="overlay">
+ <div class="modal" id="start">
+  <div class="menu-scene">
+   <div class="menu-mountains"></div>
+   <div class="flag-pole"><div class="flag-cloth"></div></div>
+  </div>
+  <div class="menu-left">
+   <div class="menu-logo">⚔ DARKLANDS</div>
+   <div class="menu-sub">ОРДА ТЕНЕЙ</div>
+   <div class="menu-copy">Древние земли погрузились во тьму. Орды вышли из своих убежищ, а старые королевства пали.</div>
+   <button class="menu-play" id="playButton" type="button">▶ &nbsp; ИГРАТЬ</button>
+   <div class="menu-hint">WASD / стрелки — движение · ПРОБЕЛ — атака<br>Подойди к лавке и нажми E, чтобы открыть торговца.</div>
+  </div>
+ </div>
+
+ <div class="modal" id="levelup">
+  <h1>НОВЫЙ УРОВЕНЬ!</h1>
+  <p>Выбери одно улучшение.</p>
+  <div class="upgrades">
+   <button onclick="upgrade('damage')">⚔ МАСТЕР МЕЧА<br><span class="small">Урон +12, шанс критического удара +2%</span></button>
+   <button onclick="upgrade('health')">♥ КРЕПКИЙ ДУХ<br><span class="small">Максимальное здоровье +40 и полное лечение</span></button>
+   <button onclick="upgrade('speed')">➤ ЛЁГКОСТЬ ВЕТРА<br><span class="small">Скорость +0.4 и немного быстрее атака</span></button>
+  </div>
+ </div>
+
+ <div class="modal" id="gameover">
+  <h1 style="color:#a94335">ТЫ ПАЛ...</h1>
+  <p>Тьма поглотила последние земли королевства.</p>
+  <h2>Результаты</h2>
+  <p>Уровень: <b id="finallevel">1</b><br>Уничтожено врагов: <b id="finalkills">0</b></p>
+  <button onclick="restartGame()">ВОЗРОДИТЬСЯ</button>
+ </div>
+ <div class="modal" id="pauseMenu" style="display:none">
+  <h1>ПАУЗА</h1>
+  <p>Передохни, воин. Тьма подождёт.</p>
+  <button onclick="resumeGame()">▶ ПРОДОЛЖИТЬ</button>
+  <button onclick="restartGame()">↻ НАЧАТЬ ЗАНОВО</button>
+ </div>
+ <div class="modal" id="shop">
+  <div class="shop-head"><div><h1>ЛАВКА ОРУЖЕЙНИКА</h1><p class="small">Выбери клинок, который изменит твой стиль боя.</p></div><div class="shop-balance">◉ <b id="shopCoins">0</b></div></div>
+  <div class="shop-grid" id="shopItems"></div>
+  <button id="shopClose" onclick="closeShop()">ЗАКРЫТЬ · ПРОДОЛЖИТЬ</button>
+ </div>
+
+</div>
+
+<script>
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+
+let W,H,DPR;
+const WORLD={w:2400,h:1800};
+let camX=0,camY=0,last=0;
+let running=false,paused=false;
+let godMode=false;
+let keys={};
+let player;
+let enemies=[],obstacles=[],particles=[],floating=[],projectiles=[],coinsOnGround=[],landmarks=[];
+let kills=0,level=1,xp=0,xpNeed=100,coins=0; 
+let fountainTimer=0;
+let activeWeapon='starter';
+let activeSlot='sword';
+let arrows=0,healPotions=0,strengthPotions=0,strengthBuff=0;
+let bossMilestones=new Set();
+let playerArrows=[];
+const weapons={
+ starter:{name:'Ржавый клинок',price:0,damage:30,cooldown:.62,speed:3,range:88,arc:1.8,crit:0,desc:'Надёжный меч начинающего воина.'},
+ claymore:{name:'Claymore',price:85,damage:43,cooldown:.68,speed:3,range:105,arc:1.75,crit:.02,desc:'Тяжёлый двуручный меч Клэр. Длинный клинок с мощным, широким ударом и хорошей дальностью.'},
+ rapier:{name:'Рапира',price:115,damage:24,cooldown:.32,speed:3.35,range:108,arc:1.12,crit:.12,desc:'Лёгкое оружие фехтовальщика: быстрые точные выпады, высокий шанс критического удара, но узкая зона поражения.'},
+ demon:{name:'Demon Slayer',price:190,damage:108,cooldown:1.55,speed:2.05,range:124,arc:1.45,crit:.04,desc:'Гигантский тяжёлый клинок: колоссальный урон, но медленный замах и тяжёлое движение.'},
+ longsword:{name:'Рыцарский палаш',price:145,damage:37,cooldown:.52,speed:3.05,range:96,arc:1.55,crit:.05,desc:'Универсальный клинок без ярко выраженных слабостей.'},
+ twin:{name:'Парные клинки',price:175,damage:19,cooldown:.24,speed:3.55,range:70,arc:2.25,crit:.08,desc:'Два быстрых удара по широкой дуге, но небольшой радиус и урон.'},
+ frost:{name:'Ледяной эспадон',price:230,damage:51,cooldown:.78,speed:2.8,range:100,arc:1.65,crit:.04,desc:'Тяжёлый морозный клинок. Иногда замедляет врагов, но снижает скорость владельца.'},
+ legendary:{name:'Клинок Апостола',price:0,damage:145,cooldown:1.05,speed:2.8,range:132,arc:1.8,crit:.18,desc:'Ультраредкий трофей Апостола. Сочетает чудовищную мощь и быстрый широкий удар.'}
+};
+const bow={name:'Охотничий лук',price:125,damage:42,cooldown:.48,range:430,desc:'Дальнобойное оружие. Каждый выстрел расходует одну стрелу.'};
+let ownedWeapons=['starter'];
+let bonusDamage=0,bonusSpeed=0,bonusCrit=0;
+let spawnTimer=0;
+let attackTimer=0,attackAnim=0,attackWindup=.32,attackHit=false;
+let shake=0;
+let aimAngle=0;
+let attackHeld=false;
+let jumpCooldown=0,jumpTimer=0,jumpHeight=0;
+let manualPause=false;
+let mouse={x:0,y:0};
+let levelChoices=[];
+
+const rand=(a,b)=>Math.random()*(b-a)+a;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+const types={
+ apostle:{name:'Апостол',hp:2600,damage:27,speed:.92,r:34,xp:900,body:'#54252c',color:'#c34c43'},
+ skeleton:{name:'Скелет-воин',hp:58,damage:9,speed:1.25,r:13,xp:28,body:'#aaa18a',color:'#e4dbc4'},
+ brute:{name:'Огр',hp:210,damage:19,speed:.48,r:23,xp:68,body:'#72513d',color:'#b48a5c'},
+ shaman:{name:'Болотный шаман',hp:82,damage:13,speed:.72,r:15,xp:52,body:'#385c55',color:'#70c4a4'},
+ knight:{name:'Падший рыцарь',hp:165,damage:16,speed:.82,r:19,xp:78,body:'#35424a',color:'#9eb6c4'},
+
+ goblin:{
+  name:'Гоблин',hp:38,damage:5,speed:1.15,
+  r:12,xp:18,body:'#537a37',color:'#8baf48'
+ },
+ wolf:{
+  name:'Волк',hp:30,damage:7,speed:2.0,
+  r:13,xp:23,body:'#575b5b',color:'#aaa8a0'
+ },
+ orc:{
+  name:'Орк',hp:125,damage:12,speed:.65,
+  r:19,xp:42,body:'#496d38',color:'#79a14d'
+ },
+ mage:{
+  name:'Тёмный маг',hp:65,damage:11,speed:.8,
+  r:14,xp:38,body:'#54346f',color:'#9e76cf'
+ }
+};
+
+function resize(){
+ DPR=Math.min(devicePixelRatio||1,2);
+ canvas.width=innerWidth*DPR;
+ canvas.height=innerHeight*DPR;
+ canvas.style.width=innerWidth+'px';
+ canvas.style.height=innerHeight+'px';
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ W=document.documentElement.clientWidth||innerWidth;H=window.visualViewport?Math.round(window.visualViewport.height):innerHeight;
+}
+addEventListener('resize',resize);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
+addEventListener('orientationchange',()=>setTimeout(resize,250));
+resize();
+
+function equipWeapon(id){
+ const w=weapons[id];if(!w)return;
+ activeWeapon=id;
+ player.damage=w.damage+bonusDamage;
+ player.attackCooldown=w.cooldown;
+ player.speed=w.speed+bonusSpeed;
+ player.attackRange=w.range;
+ player.attackArc=w.arc;
+ player.crit=.08+w.crit+bonusCrit;
+ updateHUD();
+}
+
+function updateInventory(){
+ for(const [id,slot] of [['slotSword','sword'],['slotBow','bow'],['slotHeal','heal'],['slotStrength','strength']]){
+  document.getElementById(id).classList.toggle('selected',activeSlot===slot);
+ }
+ updateHUD();
+}
+function selectSlot(slot){
+ if(slot==='sword'){activeSlot='sword';showToast('Слот меча');}
+ if(slot==='bow'){
+  if(!ownedWeapons.includes('bow')){showToast('Сначала купи лук в лавке');return;}
+  activeSlot='bow';showToast('Лук готов · стрелы: '+arrows);
+ }
+ if(slot==='heal'){activeSlot='heal';useHeal();}
+ if(slot==='strength'){activeSlot='strength';useStrength();}
+ updateInventory();
+}
+function equipSword(id){
+ if(!ownedWeapons.includes(id)){showToast('Этот меч ещё не куплен');return;}
+ activeWeapon=id;activeSlot='sword';equipWeapon(id);updateInventory();
+}
+function openShop(){
+ if(!running||paused)return;
+ paused=true;manualPause=false;
+ renderShop();
+ document.getElementById('overlay').style.display='flex';
+ document.getElementById('start').style.display='none';
+ document.getElementById('levelup').style.display='none';
+ document.getElementById('gameover').style.display='none';
+ document.getElementById('shop').style.display='block';
+}
+
+function weaponIcon(id){
+ const commonStart='<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">';
+ const commonEnd='</svg>';
+ const designs={
+  bow:'<path d="M22 18 Q75 68 22 122" fill="none" stroke="#b58a4c" stroke-width="6"/><path d="M22 18L22 122" stroke="#d7d0b6" stroke-width="2"/><path d="M22 70L82 70" stroke="#d9d3c5" stroke-width="3"/><path d="M82 70L70 64L70 76Z" fill="#d9d3c5"/>' ,
+  heal:'<path d="M50 18 C24 18 19 43 50 68 C81 43 76 18 50 18Z" fill="#b83d35" stroke="#e8bd79" stroke-width="4"/><path d="M50 31V55M38 43H62" stroke="#f4e3bc" stroke-width="7" stroke-linecap="round"/><path d="M29 76H71L65 121H35Z" fill="#5d9c8b" stroke="#d4c18b" stroke-width="4"/><path d="M35 88H65" stroke="#d8e6ce" stroke-width="5"/>',
+  starter:'<path d="M50 10 L58 82 L50 99 L42 82Z" fill="#aeb6b4" stroke="#e5d7b4" stroke-width="2"/><path d="M50 99V124" stroke="#8b5a32" stroke-width="9"/><path d="M30 91H70" stroke="#b48b4e" stroke-width="7"/>',
+  claymore:'<path d="M50 5 L67 91 L50 110 L33 91Z" fill="#c6d0cc" stroke="#f0e5c7" stroke-width="3"/><path d="M50 14V95" stroke="#75858b" stroke-width="3"/><path d="M23 91H77" stroke="#a77c43" stroke-width="8"/><path d="M50 98V130" stroke="#69432b" stroke-width="10"/><path d="M43 117L57 125" stroke="#d4b16a" stroke-width="3"/>',
+  rapier:'<path d="M50 5 L56 105 L50 116 L44 105Z" fill="#dce7e7" stroke="#fff1d2" stroke-width="2"/><path d="M50 10V103" stroke="#8babb5" stroke-width="2"/><path d="M28 91Q50 72 72 91Q50 110 28 91Z" fill="none" stroke="#c49a53" stroke-width="5"/><path d="M50 104V132" stroke="#70472d" stroke-width="6"/>',
+  demon:'<path d="M50 3 L77 69 L66 111 L50 124 L34 111 L23 69Z" fill="#59616a" stroke="#c6bda8" stroke-width="4"/><path d="M50 12L57 95L50 111L43 95Z" fill="#aeb5b4"/><path d="M16 91H84" stroke="#8b382c" stroke-width="10"/><path d="M50 107V135" stroke="#533426" stroke-width="13"/><path d="M43 117L57 125M43 127L57 135" stroke="#b88d55" stroke-width="3"/>'
+ };
+ return commonStart+(designs[id]||designs.claymore)+commonEnd;
+}
+
+function renderShop(){
+ document.getElementById('shopCoins').textContent=coins;
+ const host=document.getElementById('shopItems');host.innerHTML='';
+ for(const id of ['heal','arrows','bow','claymore','rapier','demon','longsword','twin','frost']){
+  const item=document.createElement('div');item.className='shop-item';
+  if(id==='heal'){
+   item.innerHTML='<div class="weapon-icon">'+weaponIcon('heal')+'</div><h3>Эликсир лечения</h3><p>Восстанавливает 65 здоровья. Можно покупать несколько раз.</p><p class="price">Цена: 20 монет</p>';
+   const btn=document.createElement('button');btn.textContent=player.hp>=player.maxHp?'Здоровье полное':'Купить · 20 ◉';
+   btn.disabled=player.hp>=player.maxHp||coins<20;
+   btn.onclick=()=>{if(coins<20||player.hp>=player.maxHp)return;coins-=20;player.hp=Math.min(player.maxHp,player.hp+65);renderShop();updateHUD();showToast('Здоровье восстановлено');};
+   item.appendChild(btn);
+  }else if(id==='arrows'){
+   item.innerHTML='<div class="weapon-icon">'+weaponIcon('heal')+'</div><h3>Колчан стрел</h3><p>10 стрел для лука. Каждая стрела стоит 1 монету.</p><p class="price">Цена: 10 монет</p>';
+   const btn=document.createElement('button');btn.textContent='Купить 10 стрел · 10 ◉';btn.disabled=coins<10;
+   btn.onclick=()=>{if(coins<10)return;coins-=10;arrows+=10;renderShop();updateHUD();};item.appendChild(btn);
+  }else if(id==='bow'){
+   const owned=ownedWeapons.includes('bow');
+   item.innerHTML='<div class="weapon-icon">'+weaponIcon('bow')+'</div><h3>'+bow.name+'</h3><p>'+bow.desc+'</p><p>Урон: '+bow.damage+' · Дальность: '+bow.range+'</p><p class="price">'+(owned?'Уже куплен':'Цена: '+bow.price+' монет')+'</p>';
+   const btn=document.createElement('button');btn.textContent=owned?'Лук в инвентаре':'Купить · '+bow.price+' ◉';btn.disabled=owned||coins<bow.price;
+   btn.onclick=()=>{if(coins<bow.price||ownedWeapons.includes('bow'))return;coins-=bow.price;ownedWeapons.push('bow');activeSlot='bow';updateInventory();renderShop();};item.appendChild(btn);
+  }else{
+   const w=weapons[id],owned=ownedWeapons.includes(id),equipped=activeWeapon===id;
+   item.innerHTML='<div class="weapon-icon">'+weaponIcon(id)+'</div>'+`<h3>${w.name}</h3><p>${w.desc}</p><p>Урон: ${w.damage} · Замах: ${w.cooldown.toFixed(2)} сек. · Скорость: ${w.speed.toFixed(2)}</p><p class="price">${owned?'Уже куплен':'Цена: '+w.price+' монет'}</p>`;
+   const btn=document.createElement('button');
+   btn.textContent=equipped?'Экипирован':owned?'Экипировать':'Купить · '+w.price+' ◉';
+   btn.disabled=equipped||(!owned&&coins<w.price);
+   btn.onclick=()=>{
+    if(!ownedWeapons.includes(id)){
+     if(coins<w.price)return;
+     coins-=w.price;ownedWeapons.push(id);
+    }
+    equipSword(id);renderShop();showToast(w.name+' экипирован');
+   };
+   item.appendChild(btn);
+  }
+  host.appendChild(item);
+ }
+}
+function closeShop(){
+ document.getElementById('shop').style.display='none';
+ document.getElementById('overlay').style.display='none';
+ paused=false;last=performance.now();requestAnimationFrame(loop);
+}
+
+
+function showOnly(id){
+ for(const name of ['start','levelup','gameover','shop','pauseMenu']){
+  document.getElementById(name).style.display=name===id?'block':'none';
+ }
+ document.getElementById('overlay').style.display='flex';
+}
+function pauseGame(){
+ if(!running||paused)return;
+ paused=true;manualPause=true;keys={};attackHeld=false;
+ showOnly('pauseMenu');
+}
+function resumeGame(){
+ if(!running||!manualPause)return;
+ manualPause=false;paused=false;
+ document.getElementById('overlay').style.display='none';
+ last=performance.now();requestAnimationFrame(loop);
+}
+function togglePause(){
+ if(!running)return;
+ if(manualPause){resumeGame();return;}
+ if(!paused)pauseGame();
+}
+function isTouchDevice(){
+ return (window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window);
+}
+
+function makePlayer(){
+ return {
+  x:WORLD.w/2,y:WORLD.h/2,r:15,
+  hp:120,maxHp:120,
+  damage:30,speed:3,
+  face:0,
+  invuln:0,
+  crit:0.08,
+  attackCooldown:.62,
+  attackRange:88,
+  attackArc:1.8
+ };
+}
+
+function generateMap(){
+ obstacles=[];
+ for(let i=0;i<150;i++){
+  let x=rand(50,WORLD.w-50);
+  let y=rand(50,WORLD.h-50);
+  if(Math.hypot(x-WORLD.w/2,y-WORLD.h/2)<180)continue;
+  const r=Math.random();
+  const type=r<.48?'tree':r<.78?'rock':'ruin';
+  obstacles.push({
+   x,y,type,
+   r:type==='tree'?rand(18,28):rand(15,26)
+  });
+ }
+}
+
+function blocked(x,y,r){
+ for(const o of obstacles){
+  if(Math.hypot(x-o.x,y-o.y)<r+o.r*.82)return true;
+ }
+ return false;
+}
+
+function generateLandmarks(){
+ landmarks=[];
+ const cx=WORLD.w/2,cy=WORLD.h/2;
+ landmarks.push({type:'house',x:cx+170,y:cy+80,r:48,name:'Лавка целителя'});
+ landmarks.push({type:'fountain',x:cx-190,y:cy+120,r:34,name:'Источник жизни'});
+ for(let i=0;i<7;i++){
+  const a=i/7*Math.PI*2;
+  landmarks.push({type:i%2?'camp':'shrine',x:cx+Math.cos(a)*rand(420,760),y:cy+Math.sin(a)*rand(320,590),r:i%2?34:27,name:i%2?'Лагерь орков':'Древнее святилище',activated:false});
+ }
+}
+
+function landmarkBlocked(x,y,r){
+ return landmarks.some(o=>Math.hypot(x-o.x,y-o.y)<r+o.r+8);
+}
+
+function moveWithAvoidance(entity,dx,dy,dt){
+ const speed=entity.speed*60*dt;
+ const candidates=[
+  [dx,dy],[dx,0],[0,dy],
+  [dx,-dy*.7],[ -dx*.7,dy],
+  [0,-1],[1,0],[0,1],[-1,0]
+ ];
+ let best=null,bestScore=-Infinity;
+ for(const [vx0,vy0] of candidates){
+  const len=Math.hypot(vx0,vy0)||1,vx=vx0/len,vy=vy0/len;
+  const nx=entity.x+vx*speed,ny=entity.y+vy*speed;
+  if(blocked(nx,ny,entity.r)||landmarkBlocked(nx,ny,entity.r))continue;
+  const score=(vx*dx+vy*dy)-Math.hypot(nx-player.x,ny-player.y)*.0004;
+  if(score>bestScore){bestScore=score;best=[nx,ny];}
+ }
+ if(best){entity.x=best[0];entity.y=best[1];}
+}
+
+function maxEnemies(){
+ return 28;
+}
+
+function bossIsActive(){return enemies.some(e=>e.type==='apostle');}
+
+function spawnEnemy(){
+ if(bossIsActive())return;
+ if(enemies.length>=maxEnemies())return;
+
+ let t;
+ const roll=Math.random();
+ if(roll<.17){
+  t='goblin';
+ }else if(roll<.31){
+  t='wolf';
+ }else if(roll<.56){
+  t='skeleton';
+ }else if(roll<.68){
+  t='orc';
+ }else if(roll<.77){
+  t='mage';
+ }else if(roll<.85){
+  t='shaman';
+ }else if(roll<.93){
+  t='knight';
+ }else{
+  t='brute';
+ }
+
+ const def=types[t];
+ let angle=rand(0,Math.PI*2);
+ let d=rand(430,580);
+ let x=clamp(player.x+Math.cos(angle)*d,30,WORLD.w-30);
+ let y=clamp(player.y+Math.sin(angle)*d,30,WORLD.h-30);
+
+ for(let i=0;i<35&&(blocked(x,y,def.r)||landmarkBlocked(x,y,def.r));i++){
+  x=rand(30,WORLD.w-30);
+  y=rand(30,WORLD.h-30);
+ }
+
+ const multiplier=1;
+
+ enemies.push({
+  type:t,x,y,r:def.r,
+  hp:def.hp*multiplier,
+  maxHp:def.hp*multiplier,
+  speed:def.speed,
+  damage:def.damage*multiplier,
+  xp:def.xp,
+  attack:rand(.3,1),
+  hit:0,
+  phase:rand(0,10),
+  angle:0,
+  shoot:rand(1.5,2.5)
+ });
+}
+
+function spawnApostle(){
+ if(bossIsActive())return;
+
+ // Босс начинает бой в одиночку: обычные враги и их снаряды исчезают.
+ enemies=[];
+ projectiles=[];
+ playerArrows=[];
+ spawnTimer=999;
+
+ const a=rand(0,Math.PI*2),d=560;
+ const x=clamp(player.x+Math.cos(a)*d,80,WORLD.w-80);
+ const y=clamp(player.y+Math.sin(a)*d,80,WORLD.h-80);
+
+ // Параметры растут плавно: на 15 уровне около 2 475 HP и 23 урона.
+ const hp=1500+level*65;
+ const damage=18+level*.35;
+ const speed=.88+Math.min(level*.003,.12);
+ enemies.push({
+  type:'apostle',x,y,r:36,hp,maxHp:hp,speed,damage,
+  xp:700+level*18,attack:1.2,hit:0,phase:0,angle:0,shoot:3.1,boss:true
+ });
+ showToast('АПОСТОЛ ПРОБУДИЛСЯ! ОСТАЛЬНЫЕ ВРАГИ ОТСТУПИЛИ');
+}
+function maybeSpawnBoss(){
+ if(level>0&&level%15===0&&!bossMilestones.has(level)){
+  bossMilestones.add(level);
+  spawnApostle();
+ }
+}
+function startGame(){
+ manualPause=false;
+ reset();
+ document.getElementById('overlay').style.display='none';
+ running=true;
+ paused=false;
+ last=performance.now();
+ requestAnimationFrame(loop);
+}
+
+function restartGame(){
+ document.getElementById('start').style.display='block';
+ document.getElementById('gameover').style.display='none';
+ document.getElementById('levelup').style.display='none';
+ startGame();
+}
+
+function reset(){
+ keys={};attackHeld=false;manualPause=false;jumpCooldown=0;jumpTimer=0;jumpHeight=0;
+ player=makePlayer();
+ activeWeapon='starter';ownedWeapons=['starter'];bonusDamage=0;bonusSpeed=0;bonusCrit=0;damageReduction=0;dropLuck=0;bowBonus=0;healBonus=0;equipWeapon('starter');
+ enemies=[];
+ particles=[];
+ floating=[];
+ projectiles=[];
+ coinsOnGround=[];
+ kills=0;
+ coins=0;
+ arrows=0;healPotions=0;strengthPotions=0;strengthBuff=0;bossMilestones=new Set();playerArrows=[];activeSlot='sword';
+ level=1;
+ xp=0;
+ xpNeed=100;
+ spawnTimer=2;
+ attackTimer=0;
+ attackAnim=0;
+ attackHit=false;
+ generateMap();
+ generateLandmarks();
+ coinsOnGround=[];
+ coins=0;
+ fountainTimer=0;
+ for(let i=0;i<6;i++)spawnEnemy();
+ updateHUD();
+}
+
+function showToast(s){
+ const t=document.getElementById('toast');
+ t.textContent=s;
+ t.style.opacity=1;
+ clearTimeout(showToast.timer);
+ showToast.timer=setTimeout(()=>t.style.opacity=0,1500);
+}
+
+function updateHUD(){
+ document.getElementById('level').textContent=level;
+ document.getElementById('kills').textContent=kills;
+ document.getElementById('coins').textContent=coins;
+ document.getElementById('healCount').textContent=healPotions;
+ document.getElementById('strengthCount').textContent=strengthPotions+(strengthBuff>0?' · '+Math.ceil(strengthBuff)+'с':'');
+ document.getElementById('arrowCount').textContent=arrows;
+ document.getElementById('swordName').textContent=activeWeapon==='starter'?'Меч':weapons[activeWeapon].name;
+ document.getElementById('hptext').textContent=Math.ceil(player.hp)+' / '+player.maxHp;
+ document.getElementById('hp').style.width=100*player.hp/player.maxHp+'%';
+ document.getElementById('xptext').textContent=xp+' / '+xpNeed;
+ document.getElementById('xp').style.width=100*xp/xpNeed+'%';
+ document.getElementById('dmg').textContent=player.damage;
+ document.getElementById('speed').textContent=player.speed.toFixed(1);
+ document.getElementById('enemycount').textContent=enemies.length;
+
+ document.getElementById('attackStatus').textContent=
+  attackTimer<=0?'Готова':'Перезарядка';
+}
+
+function gainXP(n){
+ xp+=n;
+ while(xp>=xpNeed){
+  xp-=xpNeed;
+  level++;
+  xpNeed=Math.floor(100 + 45*(level-1) + 6*(level-1)*(level-1));
+  maybeSpawnBoss();
+  paused=true;
+  manualPause=false;
+  showLevelChoices();
+  showOnly('levelup');
+ }
+ updateHUD();
+}
+
+function showLevelChoices(){
+ const pool=[
+  ['damage','⚔ Закалённый клинок','Урон +12, критический шанс +2%'],
+  ['health','♥ Крепкое сердце','Максимум здоровья +35 и лечение'],
+  ['speed','➤ Лёгкость ветра','Скорость +0.35, атака быстрее'],
+  ['crit','✦ Смертельная точность','Критический шанс +7%'],
+  ['vitality','♜ Живучесть','Получаемый урон снижается на 8%'],
+  ['fortune','◉ Алхимическая удача','Шанс выпадения зелий повышается'],
+  ['archer','➶ Меткий стрелок','Урон лука +15% и скорость стрел выше'],
+  ['alchemy','⚗ Сильная алхимия','Зелья лечения восстанавливают ещё 25 HP']
+ ];
+ const chosen=[...pool].sort(()=>Math.random()-.5).slice(0,3);
+ const host=document.querySelector('#levelup .upgrades');host.innerHTML='';
+ for(const [id,title,desc] of chosen){
+  const b=document.createElement('button');b.innerHTML=title+'<br><span class="small">'+desc+'</span>';
+  b.onclick=()=>upgrade(id);host.appendChild(b);
+ }
+}
+let damageReduction=0,dropLuck=0,bowBonus=0,healBonus=0;
+function upgrade(type){
+ manualPause=false;
+ if(type==='damage'){
+  bonusDamage+=12;bonusCrit+=.02;
+  player.damage+=12;
+  player.crit+=.02;
+ }
+ if(type==='health'){
+  player.maxHp+=40;
+  player.hp=player.maxHp;
+ }
+ if(type==='crit'){player.crit+=.07;bonusCrit+=.07;}
+ if(type==='vitality'){damageReduction=Math.min(.4,damageReduction+.08);}
+ if(type==='fortune'){dropLuck=Math.min(.25,dropLuck+.08);}
+ if(type==='archer'){bowBonus+=.15;}
+ if(type==='alchemy'){healBonus+=25;}
+ if(type==='speed'){
+  bonusSpeed+=.35;
+  player.speed+=.4;
+  player.attackCooldown=Math.max(.35,player.attackCooldown-.04);
+ }
+
+ paused=false;
+ document.getElementById('overlay').style.display='none';
+ document.getElementById('levelup').style.display='none';
+ showToast('УРОВЕНЬ '+level);
+ updateHUD();
+ last=performance.now();
+ requestAnimationFrame(loop);
+}
+
+function die(){
+ running=false;manualPause=false;attackHeld=false;
+ document.getElementById('finallevel').textContent=level;
+ document.getElementById('finalkills').textContent=kills;
+ document.getElementById('overlay').style.display='flex';
+ document.getElementById('start').style.display='none';
+ document.getElementById('levelup').style.display='none';
+ document.getElementById('gameover').style.display='block';
+}
+
+function dropPotion(x,y,kind){
+ coinsOnGround.push({x,y,value:0,life:40,phase:rand(0,6),potion:kind});
+}
+function pickupPotion(kind){
+ if(kind==='heal'){healPotions++;showToast('Найдено зелье лечения');}
+ else {strengthPotions++;showToast('Найдено зелье силы');}
+}
+function useHeal(){
+ if(!running||paused)return;
+ if(healPotions<=0){showToast('Нет зелий лечения');return;}
+ if(player.hp>=player.maxHp){showToast('Здоровье уже полное');return;}
+ healPotions--;player.hp=Math.min(player.maxHp,player.hp+75+healBonus);showToast('Зелье лечения: +75 HP');updateHUD();
+}
+function useStrength(){
+ if(!running||paused)return;
+ if(strengthPotions<=0){showToast('Нет зелий силы');return;}
+ strengthPotions--;strengthBuff=18;showToast('Зелье силы: урон повышен на 40%');updateHUD();
+}
+function shootArrow(){
+ if(!running||paused||activeSlot!=='bow'||attackTimer>0)return;
+ if(arrows<=0){showToast('Нет стрел! Купи их в лавке');return;}
+ let target=null,best=bow.range;
+ for(const e of enemies){const d=dist(player,e);if(d<best){best=d;target=e;}}
+ let angle=player.face;
+ if(isTouchDevice()&&target)angle=Math.atan2(target.y-player.y,target.x-player.x);
+ player.face=angle;
+ arrows--;attackTimer=bow.cooldown;
+ const v=8;
+ playerArrows.push({x:player.x+Math.cos(angle)*18,y:player.y+Math.sin(angle)*18,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,life:1.8,damage:(bow.damage*(1+bowBonus)+bonusDamage*.45)*(strengthBuff>0?1.4:1)});
+ updateHUD();
+}
+
+// =======================
+// АТАКА МЕЧОМ
+// =======================
+
+function attack(){
+ if(!running||paused||attackTimer>0)return;
+ if(activeSlot==='bow'){shootArrow();return;}
+ if(activeSlot!=='sword'){return;}
+ // На телефоне автоматически доворачиваемся к ближайшему врагу в пределах видимости.
+ if(isTouchDevice()){
+  let target=null,best=360;
+  for(const e of enemies){const d=dist(player,e);if(d<best){best=d;target=e;}}
+  if(target)player.face=Math.atan2(target.y-player.y,target.x-player.x);
+ }
+ attackTimer=player.attackCooldown;
+ attackWindup=clamp(player.attackCooldown*.62,.24,.95);
+ attackAnim=attackWindup;
+ attackHit=false;
+ shake=2;
+}
+
+function killEnemy(e){
+ if(!enemies.includes(e))return;
+ kills++;
+ const loot=Math.floor(rand(3,8)+(e.type==='orc'?3:0)+(e.type==='apostle'?90:0));
+ coinsOnGround.push({x:e.x,y:e.y,value:loot,life:45,phase:rand(0,6)});
+ if(e.type==='apostle'){
+  gainXP(e.xp);
+  if(!ownedWeapons.includes('legendary')&&Math.random()<.015){
+   ownedWeapons.push('legendary');coinsOnGround.push({x:e.x+18,y:e.y,value:0,life:60,phase:0,legendary:true});
+   floating.push({x:e.x,y:e.y-55,text:'ЛЕГЕНДАРНЫЙ КЛИНОК!',life:2,color:'#e6a7ff'});
+  }
+  if(Math.random()<.75)dropPotion(e.x,e.y,'heal');
+  if(Math.random()<.65)dropPotion(e.x+20,e.y,'strength');
+  spawnTimer=2.5;
+  showToast('АПОСТОЛ ПОВЕРЖЕН! ВРАГИ ВОЗВРАЩАЮТСЯ');
+ }else{
+  gainXP(e.xp);
+  if(Math.random()<.045+dropLuck)dropPotion(e.x,e.y,'heal');
+  if(Math.random()<.025+dropLuck*.65)dropPotion(e.x,e.y,'strength');
+ }
+ enemies=enemies.filter(v=>v!==e);
+}
+
+function performSwordHit(){
+ if(attackHit)return;
+ attackHit=true;
+
+ let hitCount=0;
+
+ for(const e of [...enemies]){
+  const d=dist(player,e);
+  const a=Math.atan2(e.y-player.y,e.x-player.x);
+  const diff=Math.abs(Math.atan2(
+   Math.sin(a-player.face),
+   Math.cos(a-player.face)
+  ));
+
+  if(d<player.attackRange+e.r && diff<player.attackArc/2){
+   let critical=Math.random()<player.crit;
+   let baseDamage=player.damage*(strengthBuff>0?1.4:1);let damage=critical?Math.round(baseDamage*1.8):baseDamage;
+
+   e.hp-=damage;
+   e.hit=.18;
+
+   // Отбрасывание врага
+   const force=critical?90:48;
+   const push=force/(e.r+15);
+   e.x+=Math.cos(a)*push;
+   e.y+=Math.sin(a)*push;
+
+   floating.push({
+    x:e.x,y:e.y-22,
+    text:critical?'КРИТ! '+damage:'-'+damage,
+    life:.8,
+    color:critical?'#ffbd50':'#f0d47b'
+   });
+
+   for(let i=0;i<(critical?12:7);i++){
+    particles.push({
+     x:e.x,y:e.y,
+     vx:rand(-4,4),
+     vy:rand(-4,4),
+     life:.45,
+     color:critical?'#f4b64b':'#d8bb78'
+    });
+   }
+
+   hitCount++;
+
+   if(e.hp<=0){
+    kills++;
+    const loot=Math.floor(rand(3,8)+(e.type==='orc'?3:0)+(e.type==='apostle'?90:0));
+    coinsOnGround.push({x:e.x,y:e.y,value:loot,life:45,phase:rand(0,6)});
+    if(e.type==='apostle'){
+     gainXP(e.xp);
+     if(!ownedWeapons.includes('legendary')&&Math.random()<.015){
+      ownedWeapons.push('legendary');coinsOnGround.push({x:e.x+18,y:e.y,value:0,life:60,phase:0,legendary:true});
+      floating.push({x:e.x,y:e.y-55,text:'ЛЕГЕНДАРНЫЙ КЛИНОК!',life:2,color:'#e6a7ff'});
+     }
+     if(Math.random()<.75)dropPotion(e.x,e.y,'heal');
+     if(Math.random()<.65)dropPotion(e.x+20,e.y,'strength');
+     spawnTimer=2.5;
+  showToast('АПОСТОЛ ПОВЕРЖЕН! ВРАГИ ВОЗВРАЩАЮТСЯ');
+    }else{
+     gainXP(e.xp);
+     if(Math.random()<.045+dropLuck)dropPotion(e.x,e.y,'heal');
+     if(Math.random()<.025+dropLuck*.65)dropPotion(e.x+12,e.y,'strength');
+    }
+
+    for(let i=0;i<12;i++){
+     particles.push({
+      x:e.x,y:e.y,
+      vx:rand(-4,4),vy:rand(-4,4),
+      life:.7,color:types[e.type].color
+     });
+    }
+
+    enemies=enemies.filter(v=>v!==e);
+   }
+  }
+ }
+
+ if(hitCount>0){
+  shake=5;
+  showToast(hitCount>1?'МНОЖЕСТВЕННЫЙ УДАР!':'ПОПАДАНИЕ!');
+ }
+ updateHUD();
+}
+
+// =======================
+// УПРАВЛЕНИЕ
+// =======================
+
+// Используем event.code, поэтому работает и русская раскладка.
+const movementCodes={
+ KeyW:'up',
+ ArrowUp:'up',
+ KeyS:'down',
+ ArrowDown:'down',
+ KeyA:'left',
+ ArrowLeft:'left',
+ KeyD:'right',
+ ArrowRight:'right'
+};
+
+function movePlayer(dt){
+ let dx=0,dy=0;
+ jumpCooldown=Math.max(0,jumpCooldown-dt);
+ if(jumpTimer>0){jumpTimer=Math.max(0,jumpTimer-dt);jumpHeight=Math.sin((jumpTimer/.52)*Math.PI)*34;}
+ else jumpHeight=0;
+
+ if(keys.up)dy--;
+ if(keys.down)dy++;
+ if(keys.left)dx--;
+ if(keys.right)dx++;
+
+ if(dx||dy){
+  const len=Math.hypot(dx,dy);
+  dx/=len;
+  dy/=len;
+
+  player.face=Math.atan2(dy,dx);
+
+  const step=player.speed*60*dt;
+  const nx=player.x+dx*step;
+  const ny=player.y+dy*step;
+
+  if(jumpTimer>0||(!blocked(nx,player.y,player.r)&&!landmarkBlocked(nx,player.y,player.r)))player.x=nx;
+  if(jumpTimer>0||(!blocked(player.x,ny,player.r)&&!landmarkBlocked(player.x,ny,player.r)))player.y=ny;
+
+  player.x=clamp(player.x,20,WORLD.w-20);
+  player.y=clamp(player.y,20,WORLD.h-20);
+ }
+}
+
+function jump(){
+ if(!running||paused||jumpCooldown>0)return;
+ jumpTimer=.52;jumpCooldown=1.15;
+ showToast('ПРЫЖОК!');
+}
+
+// =======================
+// МАГИЧЕСКИЕ СНАРЯДЫ
+// =======================
+
+function shootMagic(e){
+ const a=Math.atan2(player.y-e.y,player.x-e.x);
+
+ projectiles.push({
+  x:e.x,y:e.y,
+  vx:Math.cos(a)*4,
+  vy:Math.sin(a)*4,
+  damage:e.damage,
+  life:3,
+  r:8
+ });
+
+ for(let i=0;i<4;i++){
+  particles.push({
+   x:e.x,y:e.y,
+   vx:rand(-2,2),vy:rand(-2,2),
+   life:.3,color:'#a77be0'
+  });
+ }
+}
+
+function updateProjectiles(dt){
+ for(const p of projectiles){
+  p.x+=p.vx*60*dt;
+  p.y+=p.vy*60*dt;
+  p.life-=dt;
+
+  if(dist(p,player)<p.r+player.r){
+   if(!godMode&&player.invuln<=0){
+    player.hp-=p.damage;
+    player.invuln=.45;
+    floating.push({
+     x:player.x,y:player.y-25,
+     text:'-'+Math.round(p.damage),
+     life:.7,color:'#ce8be9'
+    });
+    shake=5;
+   }
+   p.life=0;
+  }
+ }
+ projectiles=projectiles.filter(p=>p.life>0);
+}
+
+// =======================
+// ВРАГИ
+// =======================
+
+function updateEnemies(dt){
+ for(const e of enemies){
+  e.phase+=dt*5;
+  e.hit=Math.max(0,e.hit-dt);
+  e.attack-=dt;
+  e.shoot-=dt;
+
+  const dx=player.x-e.x;
+  const dy=player.y-e.y;
+  const d=Math.hypot(dx,dy);
+  e.angle=Math.atan2(dy,dx);
+
+  if(e.type==='apostle'){
+   if(d>105)moveWithAvoidance(e,dx/(d||1),dy/(d||1),dt);
+   if(d<520&&e.shoot<=0){
+    const ang=Math.atan2(dy,dx),v=3.35;
+    projectiles.push({x:e.x,y:e.y,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,life:2.8,r:9,damage:e.damage*.55,bossBolt:true});
+    e.shoot=3.1;
+   }
+   if(d<e.r+player.r+18&&e.attack<=0){
+    e.attack=1.65;
+    if(player.invuln<=0&&jumpTimer<=0&&!godMode){player.hp-=e.damage*.7*(1-damageReduction);player.invuln=.85;shake=7;}
+   }
+  }else if(e.type==='mage'||e.type==='shaman'){
+   // Маг и шаман держат дистанцию, но обходит препятствия, а не упирается в них.
+   if(d<150)moveWithAvoidance(e,-dx/(d||1),-dy/(d||1),dt);
+   else if(d>260)moveWithAvoidance(e,dx/(d||1),dy/(d||1),dt);
+   if(d<500&&e.shoot<=0){shootMagic(e);e.shoot=e.type==='shaman'?2.8:2.3;}
+  }else if(d>e.r+player.r+4){
+   moveWithAvoidance(e,dx/(d||1),dy/(d||1),dt);
+  }
+
+  if(e.type!=='mage'&&e.type!=='shaman'&&e.type!=='apostle'&&d<e.r+player.r+9&&e.attack<=0){
+   e.attack=e.type==='wolf'?.95:1.3;
+
+   if(!godMode&&player.invuln<=0&&jumpTimer<=0){
+    player.hp-=e.damage*(1-damageReduction);
+    player.invuln=.45;
+
+    floating.push({
+     x:player.x,y:player.y-28,
+     text:'-'+Math.round(e.damage),
+     life:.65,color:'#e78d70'
+    });
+    shake=5;
+   }
+  }
+
+  if(player.hp<=0&&!godMode){
+   player.hp=0;
+   updateHUD();
+   die();
+   return;
+  }
+ }
+}
+
+// =======================
+// ВОЛНЫ
+// =======================
+
+// =======================
+// МОНЕТЫ, ЛАВКИ И ИСТОЧНИКИ
+// =======================
+
+function interact(){
+ if(!running||paused)return;
+ let near=null,nearest=Infinity;
+ for(const l of landmarks){
+  if(l.type!=='house'&&l.type!=='fountain'&&l.type!=='shrine')continue;
+  const d=dist(player,l);
+  if(d<l.r+65&&d<nearest){near=l;nearest=d;}
+ }
+ if(!near){showToast('Подойди к лавке или источнику');return;}
+ if(near.type==='shrine') {
+  if(near.activated){showToast('Святилище уже пробуждено');return;}
+  near.activated=true;coins+=12;gainXP(25);showToast('Святилище: +25 опыта, +12 монет');
+ }else if(near.type==='house'){
+  openShop();return;
+ }else{
+  if(fountainTimer>0){showToast('Источник восстановится через '+Math.ceil(fountainTimer)+' сек.');return;}
+  player.hp=Math.min(player.maxHp,player.hp+35);
+  fountainTimer=24;
+  showToast('Источник исцелил тебя');
+ }
+ updateHUD();
+}
+
+function update(dt){
+ if(paused)return;
+ if(godMode){player.hp=player.maxHp;}
+ movePlayer(dt);
+ fountainTimer=Math.max(0,fountainTimer-dt);
+ strengthBuff=Math.max(0,strengthBuff-dt);
+ for(const a of playerArrows){
+  a.x+=a.vx*60*dt;a.y+=a.vy*60*dt;a.life-=dt;
+  for(const e of enemies){
+   if(a.life>0&&dist(a,e)<e.r+8){
+    e.hp-=a.damage;e.hit=.15;a.life=0;
+    floating.push({x:e.x,y:e.y-20,text:'-'+Math.round(a.damage),life:.7,color:'#e6d5a5'});
+    if(e.hp<=0)killEnemy(e);
+    break;
+   }
+  }
+ }
+ playerArrows=playerArrows.filter(a=>a.life>0);
+
+ for(const c of coinsOnGround){
+  c.life-=dt;c.phase+=dt*5;
+  if(dist(c,player)<player.r+22){
+   if(c.potion)pickupPotion(c.potion);
+   else if(c.legendary){activeWeapon='legendary';equipWeapon('legendary');activeSlot='sword';showToast('Легендарный клинок получен!');}
+   else coins+=c.value;
+   if(!c.potion&&!c.legendary&&c.value>0)floating.push({x:c.x,y:c.y-18,text:'+'+c.value+' монет',life:.8,color:'#f0cf69'});
+   c.life=0;
+  }
+ }
+ coinsOnGround=coinsOnGround.filter(c=>c.life>0);
+
+ attackTimer=Math.max(0,attackTimer-dt);
+
+ if(attackAnim>0){
+  attackAnim-=dt;
+
+  // Меч наносит урон в середине анимации.
+  if(attackAnim<=attackWindup*.58&&!attackHit){
+   performSwordHit();
+  }
+ }
+
+ player.invuln=Math.max(0,player.invuln-dt);
+
+ if(!bossIsActive()){
+  spawnTimer-=dt;
+
+  if(spawnTimer<=0){
+   spawnEnemy();
+   // Не слишком быстрое появление мобов.
+   spawnTimer=1.65;
+  }
+ }
+
+ updateEnemies(dt);
+ updateProjectiles(dt);
+
+
+ for(const p of particles){
+  p.x+=p.vx;
+  p.y+=p.vy;
+  p.vx*=.94;
+  p.vy*=.94;
+  p.life-=dt;
+ }
+ particles=particles.filter(p=>p.life>0);
+
+ for(const f of floating){
+  f.y-=25*dt;
+  f.life-=dt;
+ }
+ floating=floating.filter(f=>f.life>0);
+
+ camX=clamp(player.x-W/2,0,WORLD.w-W);
+ camY=clamp(player.y-H/2,0,WORLD.h-H);
+
+ shake=Math.max(0,shake-dt*18);
+
+ updateHUD();
+}
+
+// =======================
+// РИСОВАНИЕ МИРА
+// =======================
+
+function ground(){
+ const base=ctx.createLinearGradient(0,0,WORLD.w,WORLD.h);
+ base.addColorStop(0,'#344234');
+ base.addColorStop(.48,'#263629');
+ base.addColorStop(1,'#18271f');
+ ctx.fillStyle=base;
+ ctx.fillRect(0,0,WORLD.w,WORLD.h);
+
+ // Мягкие пятна мха и туманные участки придают земле глубину.
+ for(let i=0;i<95;i++){
+  const x=(i*347+113)%WORLD.w,y=(i*593+71)%WORLD.h;
+  const r=38+(i*19)%95;
+  const mist=ctx.createRadialGradient(x,y,2,x,y,r);
+  mist.addColorStop(0,i%3===0?'rgba(130,145,91,.12)':'rgba(8,18,14,.13)');
+  mist.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=mist;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+ }
+
+ for(let x=0;x<WORLD.w;x+=65){
+  for(let y=0;y<WORLD.h;y+=65){
+   let v=Math.sin(x*12.98+y*7.23)*10000;
+   let r=v-Math.floor(v);
+   if(r>.5){
+    ctx.fillStyle='rgba(117,106,65,.045)';
+    ctx.fillRect(x+10,y+12,2,2);
+   }
+  }
+ }
+
+ ctx.strokeStyle='rgba(190,177,125,.055)';
+ ctx.lineWidth=1;
+
+ for(let x=0;x<WORLD.w;x+=130){
+  ctx.beginPath();
+  ctx.moveTo(x,0);
+  ctx.lineTo(x,WORLD.h);
+  ctx.stroke();
+ }
+ for(let y=0;y<WORLD.h;y+=130){
+  ctx.beginPath();
+  ctx.moveTo(0,y);
+  ctx.lineTo(WORLD.w,y);
+  ctx.stroke();
+ }
+}
+
+function drawObstacle(o){
+ const {x,y,r,type}=o;
+ ctx.save();
+ ctx.translate(x,y);
+
+ ctx.fillStyle='#111510';
+ ctx.beginPath();
+ ctx.ellipse(4,8,r*1.3,r*.65,0,0,Math.PI*2);
+ ctx.fill();
+
+ if(type==='tree'){
+  ctx.fillStyle='#493b2b';
+  ctx.fillRect(-5,0,10,r);
+
+  const foliage=ctx.createRadialGradient(-r*.32,-r*.92,2,0,-r*.5,r*1.35);
+  foliage.addColorStop(0,'#71804a');foliage.addColorStop(.38,'#3f6240');foliage.addColorStop(1,'#172d24');
+  ctx.fillStyle=foliage;
+  ctx.beginPath();ctx.arc(0,-r*.55,r,0,Math.PI*2);ctx.fill();
+
+  ctx.fillStyle='#345239';
+  ctx.beginPath();
+  ctx.arc(-r*.3,-r*.65,r*.68,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle='#526c3c';
+  ctx.beginPath();
+  ctx.arc(-r*.25,-r*.9,r*.3,0,Math.PI*2);
+  ctx.fill();
+ }else if(type==='rock'){
+  const stone=ctx.createLinearGradient(-r,-r,r,r);
+  stone.addColorStop(0,'#929184');stone.addColorStop(.45,'#5e675d');stone.addColorStop(1,'#343d37');
+  ctx.fillStyle=stone;
+  ctx.beginPath();
+  ctx.moveTo(-r,-r*.35);
+  ctx.lineTo(-r*.5,-r);
+  ctx.lineTo(r*.55,-r*.85);
+  ctx.lineTo(r,-r*.1);
+  ctx.lineTo(r*.65,r*.65);
+  ctx.lineTo(-r*.5,r*.7);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle='#b4b19a';
+  ctx.beginPath();
+  ctx.moveTo(-r*.5,-r*.7);
+  ctx.lineTo(r*.4,-r*.65);
+  ctx.lineTo(-r*.1,-r*.05);
+  ctx.fill();
+ }else{
+  ctx.fillStyle='#544d3d';
+  ctx.fillRect(-r*.8,-r*.8,r*1.6,r*1.6);
+  ctx.fillStyle='#292e29';
+  ctx.fillRect(-r*.5,-r*.6,r*.35,r*.9);
+  ctx.fillRect(r*.1,-r*.6,r*.35,r*.9);
+  ctx.strokeStyle='#857452';
+  ctx.lineWidth=3;
+  ctx.strokeRect(-r*.8,-r*.8,r*1.6,r*1.6);
+ }
+
+ ctx.restore();
+}
+
+function drawLandmark(l){
+ ctx.save();ctx.translate(l.x,l.y);
+ ctx.fillStyle='#11140f';ctx.beginPath();ctx.ellipse(4,12,l.r*1.35,l.r*.65,0,0,Math.PI*2);ctx.fill();
+ if(l.type==='house'){
+  ctx.fillStyle='#72523a';ctx.fillRect(-31,-22,62,48);
+  ctx.fillStyle='#4b3027';ctx.beginPath();ctx.moveTo(-39,-20);ctx.lineTo(0,-52);ctx.lineTo(39,-20);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#c69c53';ctx.fillRect(-8,1,16,25);
+  ctx.fillStyle='#e7c56e';ctx.fillRect(-24,-10,11,12);ctx.fillRect(13,-10,11,12);
+ }else if(l.type==='fountain'){
+  ctx.fillStyle='#7b806d';ctx.beginPath();ctx.ellipse(0,8,32,17,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4e9eaa';ctx.beginPath();ctx.ellipse(0,2,25,12,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#b8d7c5';ctx.fillRect(-4,-25,8,25);
+  ctx.fillStyle='#74c9d2';ctx.beginPath();ctx.arc(0,-29,6,0,Math.PI*2);ctx.fill();
+ }else if(l.type==='camp'){
+  ctx.fillStyle='#6b3f2d';ctx.beginPath();ctx.moveTo(-28,15);ctx.lineTo(0,-27);ctx.lineTo(28,15);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e48c3c';ctx.beginPath();ctx.arc(0,17,8,0,Math.PI*2);ctx.fill();
+ }else{
+  ctx.strokeStyle='#a99a6c';ctx.lineWidth=7;ctx.beginPath();ctx.arc(0,0,l.r,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#8c6fbd';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+ if(l.type==='house'||l.type==='fountain'||l.type==='shrine'){
+  ctx.fillStyle='#e7d5a5';ctx.font='12px Georgia';ctx.textAlign='center';
+  ctx.fillText(l.type==='house'?'Лавка · E':l.type==='shrine'?(l.activated?'Святилище · использовано':'Святилище · E'):l.name,l.x,l.y-l.r-13);
+ }
+}
+
+function drawCoins(){
+ for(const c of coinsOnGround){
+  ctx.save();ctx.translate(c.x,c.y+Math.sin(c.phase)*3);
+  if(c.potion){
+   ctx.shadowBlur=12;ctx.shadowColor=c.potion==='heal'?'#d64c4c':'#a34be0';
+   ctx.fillStyle=c.potion==='heal'?'#b9343b':'#7432a6';
+   ctx.beginPath();ctx.moveTo(-5,-7);ctx.lineTo(5,-7);ctx.lineTo(7,7);ctx.quadraticCurveTo(0,13,-7,7);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#e7d6a5';ctx.fillRect(-4,-11,8,4);
+  }else if(c.legendary){
+   ctx.shadowBlur=18;ctx.shadowColor='#d58cff';ctx.fillStyle='#d58cff';ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();
+  }else{
+   ctx.shadowBlur=12;ctx.shadowColor='#f3c64d';ctx.fillStyle='#e9bd42';
+   ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#fff0a1';ctx.lineWidth=2;ctx.stroke();
+  }
+  ctx.restore();
+ }
+}
+
+function healthBar(x,y,w,h,hp,max){
+ ctx.fillStyle='#160f0e';
+ ctx.fillRect(x-w/2,y,w,h);
+ ctx.fillStyle=hp/max>.5?'#6f9c48':hp/max>.25?'#c5a03f':'#bd4435';
+ ctx.fillRect(x-w/2+1,y+1,(w-2)*clamp(hp/max,0,1),h-2);
+}
+
+function drawPlayer(){
+ const p=player;
+
+ ctx.save();
+ ctx.translate(p.x,p.y);
+ if(jumpHeight>0){
+  ctx.save();ctx.globalAlpha=.35;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(0,7,17,8,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.translate(0,-jumpHeight);
+ }
+ ctx.fillStyle='#111';
+ ctx.beginPath();
+ ctx.ellipse(0,7,17,9,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle='#8c8a7a';
+ ctx.fillRect(-9,-7,18,19);
+
+ ctx.fillStyle='#a69b7a';
+ ctx.beginPath();
+ ctx.arc(0,-10,10,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle='#b8aa85';
+ ctx.fillRect(-8,-20,16,5);
+
+ ctx.fillStyle='#5e3829';
+ ctx.fillRect(-7,-3,14,9);
+
+ ctx.fillStyle='#d5c7a2';
+ ctx.fillRect(-3,-14,6,3);
+
+ ctx.fillStyle='#d4a84e';
+ ctx.fillRect(5,2,4,8);
+
+ // Анимация меча
+ ctx.rotate(p.face);
+
+ let swinging=attackAnim>0;
+ if(swinging){
+  let progress=1-attackAnim/attackWindup;
+  let angle=-1.2+progress*2.4;
+  ctx.save();
+  ctx.rotate(angle);
+
+  ctx.strokeStyle='rgba(240,205,126,.3)';
+  ctx.lineWidth=13;
+  ctx.beginPath();
+  ctx.arc(0,0,48,-.9,.9);
+  ctx.stroke();
+
+  ctx.restore();
+ }
+
+ const bladeLength=activeWeapon==='demon'||activeWeapon==='legendary'?78:activeWeapon==='claymore'||activeWeapon==='frost'?62:activeWeapon==='rapier'?59:activeWeapon==='twin'?36:43;
+ const bladeWidth=activeWeapon==='demon'||activeWeapon==='legendary'?15:activeWeapon==='claymore'||activeWeapon==='frost'?10:activeWeapon==='rapier'?2.5:activeWeapon==='twin'?4:6;
+ if(activeSlot==='bow'){
+  ctx.strokeStyle='#a87942';ctx.lineWidth=5;ctx.beginPath();ctx.arc(24,0,24,-1.15,1.15);ctx.stroke();
+  ctx.strokeStyle='#ded3b8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(13,-22);ctx.lineTo(13,22);ctx.stroke();
+  ctx.restore();return;
+ }
+ // Grip, pommel and distinctive crossguard.
+ ctx.fillStyle='#533523';ctx.fillRect(7,-3,20,6);
+ ctx.fillStyle='#c19a55';ctx.beginPath();ctx.arc(8,0,4,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle=activeWeapon==='rapier'?'#d8b46c':'#b68b43';
+ ctx.lineWidth=activeWeapon==='demon'?5:4;
+ ctx.beginPath();
+ if(activeWeapon==='rapier'){ctx.arc(24,0,12,-1.15,1.15);}
+ else {ctx.moveTo(24,-(activeWeapon==='demon'?12:8));ctx.lineTo(24,activeWeapon==='demon'?12:8);}
+ ctx.stroke();
+ ctx.fillStyle=activeWeapon==='demon'||activeWeapon==='legendary'?'#626b75':activeWeapon==='frost'?'#7fd8e8':activeWeapon==='rapier'?'#e1e9e9':'#cbd1ce';
+ ctx.beginPath();
+ if(activeWeapon==='demon'){
+  ctx.moveTo(27,-bladeWidth/2);ctx.lineTo(bladeLength-9,-bladeWidth*.42);
+  ctx.lineTo(bladeLength,0);ctx.lineTo(bladeLength-9,bladeWidth*.42);
+  ctx.lineTo(27,bladeWidth/2);ctx.closePath();
+ }else if(activeWeapon==='claymore'){
+  ctx.moveTo(27,-bladeWidth/2);ctx.lineTo(bladeLength-7,-bladeWidth*.38);
+  ctx.lineTo(bladeLength,0);ctx.lineTo(bladeLength-7,bladeWidth*.38);
+  ctx.lineTo(27,bladeWidth/2);ctx.closePath();
+ }else if(activeWeapon==='rapier'){
+  ctx.moveTo(27,-1.5);ctx.lineTo(bladeLength,0);ctx.lineTo(27,1.5);ctx.closePath();
+ }else{
+  ctx.moveTo(27,-bladeWidth/2);ctx.lineTo(bladeLength,0);ctx.lineTo(27,bladeWidth/2);ctx.closePath();
+ }
+ ctx.fill();
+ ctx.strokeStyle='#f0e8cf';ctx.lineWidth=1;ctx.stroke();
+
+ if(p.invuln>0){
+  ctx.strokeStyle='#d7cf9c';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.arc(0,0,21,0,Math.PI*2);
+  ctx.stroke();
+ }
+
+ ctx.restore();
+}
+
+function drawEnemy(e){
+ const t=types[e.type];
+
+ ctx.save();
+ ctx.translate(e.x,e.y);
+
+ const bounce=Math.sin(e.phase)*1.5;
+
+ ctx.fillStyle='#10110d';
+ ctx.beginPath();
+ ctx.ellipse(0,8,e.r*1.2,e.r*.7,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.translate(0,bounce);
+
+ if(e.type==='apostle'){
+  ctx.shadowBlur=22;ctx.shadowColor='#d13e37';
+  ctx.fillStyle=e.hit?'#fff':'#3c2028';
+  ctx.beginPath();ctx.ellipse(0,0,29,39,0,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#8c343b';ctx.beginPath();ctx.moveTo(-26,-13);ctx.lineTo(-45,15);ctx.lineTo(-20,32);ctx.lineTo(-13,4);ctx.fill();
+  ctx.beginPath();ctx.moveTo(26,-13);ctx.lineTo(45,15);ctx.lineTo(20,32);ctx.lineTo(13,4);ctx.fill();
+  ctx.fillStyle='#d5b6a0';ctx.beginPath();ctx.arc(0,-14,16,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#25151b';ctx.beginPath();ctx.arc(0,-14,10,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ff4d42';ctx.fillRect(-8,-17,5,3);ctx.fillRect(3,-17,5,3);
+  ctx.strokeStyle='#c9a56d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-22,-29);ctx.lineTo(-35,-48);ctx.moveTo(22,-29);ctx.lineTo(35,-48);ctx.stroke();}else if(e.type==='skeleton'){
+  ctx.fillStyle=e.hit?'#fff':t.body;ctx.fillRect(-8,-5,16,15);
+  ctx.fillStyle='#e7dec9';ctx.beginPath();ctx.arc(0,-11,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#2a2520';ctx.fillRect(-5,-13,3,3);ctx.fillRect(3,-13,3,3);
+  ctx.strokeStyle='#d9cfb8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-10,1);ctx.lineTo(-16,11);ctx.moveTo(10,1);ctx.lineTo(16,11);ctx.stroke();
+ }else if(e.type==='brute'){
+  ctx.fillStyle=e.hit?'#fff':t.body;ctx.beginPath();ctx.ellipse(0,0,23,24,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=t.color;ctx.beginPath();ctx.moveTo(-16,-13);ctx.lineTo(-27,-27);ctx.lineTo(-7,-20);ctx.moveTo(16,-13);ctx.lineTo(27,-27);ctx.lineTo(7,-20);ctx.fill();
+  ctx.fillStyle='#e9a34b';ctx.fillRect(-9,-5,5,4);ctx.fillRect(4,-5,5,4);
+ }else if(e.type==='knight'){
+  ctx.fillStyle=e.hit?'#fff':t.body;ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#9eafb4';ctx.fillRect(-13,-17,26,10);
+  ctx.fillStyle='#171e21';ctx.fillRect(-7,-13,14,3);
+  ctx.strokeStyle='#c2c9c4';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(15,-3);ctx.lineTo(26,13);ctx.stroke();
+ }else if(e.type==='shaman'){
+  ctx.fillStyle=e.hit?'#fff':t.body;ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(15,14);ctx.lineTo(-15,14);ctx.closePath();ctx.fill();
+  ctx.fillStyle=t.color;ctx.beginPath();ctx.arc(0,-9,8,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#d6c18a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(17,-12);ctx.lineTo(19,18);ctx.stroke();
+ }else if(e.type==='wolf'){
+  ctx.rotate(e.angle);
+  ctx.fillStyle=e.hit?'#fff':t.body;
+  ctx.beginPath();
+  ctx.ellipse(0,0,16,9,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle=t.color;
+  ctx.beginPath();
+  ctx.moveTo(9,-5);
+  ctx.lineTo(18,-7);
+  ctx.lineTo(19,0);
+  ctx.lineTo(10,6);
+  ctx.fill();
+
+  ctx.fillStyle='#d1bb84';
+  ctx.fillRect(15,-3,3,2);
+ }else{
+  ctx.fillStyle=e.hit?'#fff':t.body;
+  ctx.beginPath();
+  ctx.arc(0,0,e.r*.8,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle=t.color;
+  ctx.beginPath();
+  ctx.arc(0,-e.r*.35,e.r*.6,Math.PI,0);
+  ctx.fill();
+
+  if(e.type==='orc'){
+   ctx.fillStyle='#e2d7a4';
+   ctx.beginPath();
+   ctx.moveTo(-10,-5);
+   ctx.lineTo(-17,-15);
+   ctx.lineTo(-7,-10);
+   ctx.fill();
+
+   ctx.beginPath();
+   ctx.moveTo(10,-5);
+   ctx.lineTo(17,-15);
+   ctx.lineTo(7,-10);
+   ctx.fill();
+
+   ctx.fillStyle='#b84b38';
+   ctx.fillRect(-7,-2,4,3);
+   ctx.fillRect(4,-2,4,3);
+  }else if(e.type==='goblin'){
+   ctx.fillStyle='#c9d28a';
+   ctx.beginPath();
+   ctx.moveTo(-7,-7);
+   ctx.lineTo(-19,-13);
+   ctx.lineTo(-10,1);
+   ctx.fill();
+
+   ctx.beginPath();
+   ctx.moveTo(7,-7);
+   ctx.lineTo(19,-13);
+   ctx.lineTo(10,1);
+   ctx.fill();
+
+   ctx.fillStyle='#ffbd48';
+   ctx.fillRect(-6,-3,4,3);
+   ctx.fillRect(3,-3,4,3);
+  }else{
+   ctx.fillStyle='#342344';
+   ctx.beginPath();
+   ctx.moveTo(-13,-3);
+   ctx.lineTo(0,-25);
+   ctx.lineTo(13,-3);
+   ctx.fill();
+
+   ctx.shadowBlur=14;
+   ctx.shadowColor='#9b5bdb';
+   ctx.fillStyle='#b48af0';
+   ctx.beginPath();
+   ctx.arc(0,2,4,0,Math.PI*2);
+   ctx.fill();
+   ctx.shadowBlur=0;
+  }
+ }
+
+ ctx.restore();
+
+ if(e.type==='apostle'){
+  ctx.fillStyle='#160c10';ctx.fillRect(e.x-65,e.y-e.r-30,130,9);
+  ctx.fillStyle='#b52d36';ctx.fillRect(e.x-63,e.y-e.r-28,126*Math.max(0,e.hp/e.maxHp),5);
+  ctx.fillStyle='#f0d7b4';ctx.font='bold 13px Georgia';ctx.textAlign='center';ctx.fillText('АПОСТОЛ',e.x,e.y-e.r-36);
+ }else healthBar(e.x,e.y-e.r-12,31,5,e.hp,e.maxHp);
+}
+
+function drawProjectiles(){
+ for(const a of playerArrows){
+  ctx.save();ctx.translate(a.x,a.y);ctx.rotate(Math.atan2(a.vy,a.vx));
+  ctx.strokeStyle='#d8c49a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.stroke();
+  ctx.fillStyle='#c4cbd0';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(7,-4);ctx.lineTo(7,4);ctx.fill();ctx.restore();
+ }
+ for(const p of projectiles){
+  ctx.save();
+  ctx.shadowBlur=16;
+  ctx.shadowColor='#ae67e8';
+  ctx.fillStyle='#a76ae0';
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+ }
+}
+
+function drawMinimap(){
+ const mw=Math.min(300,W*.38),mh=Math.min(220,H*.34);
+ const x=W-mw-16,y=16;
+ const sx=mw/WORLD.w,sy=mh/WORLD.h;
+ ctx.save();
+ // Outer frame and parchment-like map background.
+ ctx.shadowColor='#000';ctx.shadowBlur=14;
+ ctx.fillStyle='rgba(8,13,11,.94)';ctx.fillRect(x-5,y-5,mw+10,mh+10);
+ ctx.shadowBlur=0;
+ ctx.fillStyle='#28352a';ctx.fillRect(x,y,mw,mh);
+ // Terrain patches: subtle forests, clearings and marshes, deterministic from world coordinates.
+ for(let gx=0;gx<18;gx++)for(let gy=0;gy<13;gy++){
+  const n=Math.sin(gx*12.7+gy*4.9)*Math.cos(gy*8.3-gx*2.1);
+  ctx.fillStyle=n>.48?'rgba(26,65,39,.58)':n<-.52?'rgba(96,91,62,.32)':'rgba(139,130,86,.10)';
+  ctx.fillRect(x+gx*mw/18,y+gy*mh/13,mw/18+1,mh/13+1);
+ }
+ // Grid / coordinate lines.
+ ctx.strokeStyle='rgba(211,194,145,.13)';ctx.lineWidth=1;
+ for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(x+i*mw/6,y);ctx.lineTo(x+i*mw/6,y+mh);ctx.stroke();}
+ for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(x,y+i*mh/5);ctx.lineTo(x+mw,y+i*mh/5);ctx.stroke();}
+ // Paths between central landmarks, as faint trail lines.
+ const centerX=WORLD.w/2,centerY=WORLD.h/2;
+ ctx.strokeStyle='rgba(191,169,112,.55)';ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(x+centerX*sx,y+centerY*sy);
+ for(let i=0;i<landmarks.length;i++){
+  const l=landmarks[i];if(l.type==='camp'||l.type==='shrine'){
+   ctx.lineTo(x+l.x*sx,y+l.y*sy);
+  }
+ }
+ ctx.stroke();
+ // Obstacles, trees and ruins are individually visible at this scale.
+ for(const o of obstacles){
+  const px=x+o.x*sx,py=y+o.y*sy;
+  ctx.fillStyle=o.type==='tree'?'#4d8a52':o.type==='rock'?'#a7a69a':'#c49b62';
+  const sz=o.type==='tree'?3.2:2.6;
+  ctx.beginPath();ctx.arc(px,py,sz,0,Math.PI*2);ctx.fill();
+ }
+ // Buildings, fountains, camps and shrines use different symbols.
+ for(const l of landmarks){
+  const px=x+l.x*sx,py=y+l.y*sy;
+  ctx.fillStyle=l.type==='house'?'#f0c46b':l.type==='fountain'?'#66d4e5':l.type==='shrine'?'#bd8be8':'#d18a53';
+  ctx.strokeStyle='#171b15';ctx.lineWidth=1.5;
+  if(l.type==='house'){ctx.fillRect(px-4,py-4,8,8);ctx.strokeRect(px-4,py-4,8,8);}
+  else if(l.type==='fountain'){ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fill();ctx.stroke();}
+  else if(l.type==='shrine'){ctx.beginPath();ctx.moveTo(px,py-5);ctx.lineTo(px+5,py);ctx.lineTo(px,py+5);ctx.lineTo(px-5,py);ctx.closePath();ctx.fill();ctx.stroke();}
+  else {ctx.beginPath();ctx.moveTo(px,py-4);ctx.lineTo(px+4,py+3);ctx.lineTo(px-4,py+3);ctx.closePath();ctx.fill();ctx.stroke();}
+ }
+ // Enemies are colored by class; bosses are larger and pulse.
+ for(const e of enemies){
+  const px=x+e.x*sx,py=y+e.y*sy;
+  ctx.fillStyle=e.type==='apostle'?'#ff3e48':
+   (e.type==='orc'||e.type==='brute')?'#e06b43':
+   (e.type==='mage'||e.type==='shaman')?'#c28be8':
+   e.type==='skeleton'?'#e4dbc4':e.type==='knight'?'#8aaec8':'#a9c66c';
+  const r=e.type==='apostle'?5:2.4;
+  ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();
+  if(e.type==='apostle'){ctx.strokeStyle='#ffb3a5';ctx.lineWidth=1.2;ctx.stroke();}
+ }
+ // Dropped loot / coins.
+ for(const c of coinsOnGround){
+  if(c.life<=0)continue;
+  ctx.fillStyle=c.potion?(c.potion==='heal'?'#ff7777':'#bd80f0'):c.legendary?'#f3a5ff':'#f1d16b';
+  ctx.fillRect(x+c.x*sx-1.5,y+c.y*sy-1.5,3,3);
+ }
+ // Player marker points in the direction of travel / aim.
+ const px=x+player.x*sx,py=y+player.y*sy;
+ ctx.save();ctx.translate(px,py);ctx.rotate(player.face);
+ ctx.fillStyle='#ffe28a';ctx.strokeStyle='#241d11';ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,-4.5);ctx.lineTo(-3,0);ctx.lineTo(-5,4.5);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+ // Frame, title and compact legend.
+ ctx.strokeStyle='#c0a36a';ctx.lineWidth=2;ctx.strokeRect(x,y,mw,mh);
+ ctx.fillStyle='#f0d7a2';ctx.font='bold 11px Georgia';ctx.textAlign='left';
+ ctx.fillText('КАРТА МИРА',x+7,y+13);
+ ctx.fillStyle='#f3d16f';ctx.font='10px Arial';ctx.textAlign='right';
+ ctx.fillText('Ты',x+mw-7,y+13);
+ ctx.fillStyle='rgba(8,12,10,.78)';ctx.fillRect(x+5,y+mh-17,mw-10,13);
+ ctx.textAlign='left';ctx.font='9px Arial';
+ ctx.fillStyle='#f0c46b';ctx.fillText('■ Лавка',x+9,y+mh-7);
+ ctx.fillStyle='#66d4e5';ctx.fillText('● Источник',x+65,y+mh-7);
+ ctx.fillStyle='#c28be8';ctx.fillText('◆ Святилище',x+139,y+mh-7);
+ ctx.fillStyle='#ff5962';ctx.fillText('● Босс',x+mw-48,y+mh-7);
+ ctx.restore();
+}
+
+function draw(){
+ ctx.save();
+
+ let sx=shake?rand(-shake,shake):0;
+ let sy=shake?rand(-shake,shake):0;
+
+ ctx.translate(-camX+sx,-camY+sy);
+
+ ground();
+
+ for(const o of obstacles)drawObstacle(o);
+ for(const l of landmarks)drawLandmark(l);
+ drawCoins();
+ for(const e of enemies)drawEnemy(e);
+
+ drawProjectiles();
+ drawPlayer();
+
+ for(const p of particles){
+  ctx.globalAlpha=clamp(p.life*2,0,1);
+  ctx.fillStyle=p.color;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,3,0,Math.PI*2);
+  ctx.fill();
+ }
+ ctx.globalAlpha=1;
+
+ for(const f of floating){
+  ctx.globalAlpha=clamp(f.life*2,0,1);
+  ctx.fillStyle=f.color||'#f0d47b';
+  ctx.font='bold 15px Georgia';
+  ctx.textAlign='center';
+  ctx.fillText(f.text,f.x,f.y);
+ }
+ ctx.globalAlpha=1;
+
+ ctx.strokeStyle='#756344';
+ ctx.lineWidth=9;
+ ctx.strokeRect(0,0,WORLD.w,WORLD.h);
+
+ ctx.restore();
+
+ let g=ctx.createRadialGradient(
+  W/2,H/2,Math.min(W,H)*.2,
+  W/2,H/2,Math.max(W,H)*.72
+ );
+ g.addColorStop(0,'transparent');
+ g.addColorStop(1,'rgba(0,0,0,.56)');
+ ctx.fillStyle=g;
+ ctx.fillRect(0,0,W,H);
+
+ drawMinimap();
+}
+
+// =======================
+// ИГРОВОЙ ЦИКЛ
+// =======================
+
+function loop(time){
+ if(!running||paused)return;
+
+ let dt=Math.min((time-last)/1000,.035);
+ last=time;
+
+ if(attackHeld&&attackTimer<=0)attack();
+ update(dt);
+ draw();
+
+ if(running&&!paused){
+  requestAnimationFrame(loop);
+ }
+}
+
+// =======================
+// ОБРАБОТКА КЛАВИАТУРЫ
+// =======================
+
+addEventListener('keydown',e=>{
+ if(e.code==='F1'&&!e.repeat){
+  e.preventDefault();godMode=!godMode;showToast(godMode?'БЕССМЕРТИЕ ВКЛЮЧЕНО':'БЕССМЕРТИЕ ВЫКЛЮЧЕНО');return;
+ }
+ if(e.code==='F2'&&!e.repeat){
+  e.preventDefault();if(running&&!paused){xp=xpNeed;gainXP(0);}return;
+ }
+ if(e.code==='F3'&&!e.repeat){
+  e.preventDefault();if(running){coins+=100;updateHUD();showToast('+100 МОНЕТ');}return;
+ }
+ if(e.code==='Escape'||e.code==='F9'){
+  e.preventDefault();if(!e.repeat)togglePause();return;
+ }
+ if(movementCodes[e.code]){
+  keys[movementCodes[e.code]]=true;
+  e.preventDefault();
+ }
+
+ if(e.code==='Space'){
+  e.preventDefault();
+  if(!e.repeat)jump();
+ }
+ if(e.code==='KeyE'&&!e.repeat){e.preventDefault();interact();}
+ if(!e.repeat){
+  if(e.code==='Digit1'||e.code==='Numpad1')selectSlot('sword');
+  if(e.code==='Digit2'||e.code==='Numpad2')selectSlot('bow');
+  if(e.code==='Digit3'||e.code==='Numpad3'||e.code==='KeyZ')selectSlot('strength');
+  if(e.code==='Digit4'||e.code==='Numpad4'||e.code==='KeyX')selectSlot('heal');
+ }
+},true);
+
+addEventListener('keyup',e=>{
+ if(movementCodes[e.code]){
+  keys[movementCodes[e.code]]=false;
+ }
+});
+
+// Если пользователь переключился на другую вкладку,
+// не оставляем кнопку движения зажатой.
+addEventListener('blur',()=>{
+ keys={};attackHeld=false;
+});
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)keys={};
+});
+
+canvas.addEventListener('pointermove',e=>{
+ mouse.x=e.clientX;
+ mouse.y=e.clientY;
+
+ if(player){
+  const wx=mouse.x+camX;
+  const wy=mouse.y+camY;
+  aimAngle=Math.atan2(wy-player.y,wx-player.x);
+  if(e.pointerType!=='touch')player.face=aimAngle;
+ }
+});
+
+// Сенсорный джойстик и кнопки для телефонов.
+const stick=document.getElementById('stick'),knob=document.getElementById('stickKnob');
+let stickPointer=null;
+function setStick(e){
+ const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;
+ const len=Math.hypot(dx,dy),max=39;
+ if(len>max){dx=dx/len*max;dy=dy/len*max;}
+ knob.style.transform=`translate(${dx}px,${dy}px)`;
+ keys.left=dx<-10;keys.right=dx>10;keys.up=dy<-10;keys.down=dy>10;
+}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);setStick(e);});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)setStick(e);});
+function releaseStick(){stickPointer=null;keys.left=keys.right=keys.up=keys.down=false;knob.style.transform='translate(0,0)';}
+stick.addEventListener('pointerup',releaseStick);stick.addEventListener('pointercancel',releaseStick);
+const mobileAttack=document.getElementById('mobileAttack');
+mobileAttack.addEventListener('pointerdown',e=>{e.preventDefault();attackHeld=true;attack();});
+mobileAttack.addEventListener('pointerup',()=>attackHeld=false);
+mobileAttack.addEventListener('pointercancel',()=>attackHeld=false);
+mobileAttack.addEventListener('lostpointercapture',()=>attackHeld=false);
+document.getElementById('mobilePause').addEventListener('pointerdown',e=>{e.preventDefault();togglePause();});
+document.getElementById('mobileInteract').addEventListener('pointerdown',e=>{e.preventDefault();interact();});
+canvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch')return;
+ if(e.button===0){
+  const wx=e.clientX+camX,wy=e.clientY+camY;
+  if(player)player.face=Math.atan2(wy-player.y,wx-player.x);
+  attack();
+ }
+});
+// Fallback for mobile browsers/WebViews that dispatch touch events more reliably than PointerEvents.
+const playButton=document.getElementById('playButton');
+let lastStartTap=0;
+function launchFromMenu(e){
+ if(e){e.preventDefault();e.stopPropagation();}
+ const now=Date.now();
+ if(now-lastStartTap<450)return;
+ lastStartTap=now;
+ if(!running)startGame();
+}
+playButton.addEventListener('click',launchFromMenu);
+playButton.addEventListener('touchend',launchFromMenu,{passive:false});
+
+if(!window.PointerEvent){
+const touchStick=document.getElementById('stick');
+let fallbackTouchId=null;
+touchStick.addEventListener('touchstart',e=>{
+ e.preventDefault();
+ const t=e.changedTouches[0];fallbackTouchId=t.identifier;
+ const r=touchStick.getBoundingClientRect();
+ const fake={clientX:t.clientX,clientY:t.clientY};
+ setStick(fake);
+},{passive:false});
+touchStick.addEventListener('touchmove',e=>{
+ e.preventDefault();
+ for(const t of e.changedTouches)if(t.identifier===fallbackTouchId)setStick({clientX:t.clientX,clientY:t.clientY});
+},{passive:false});
+function releaseFallbackStick(e){
+ if(e)for(const t of e.changedTouches)if(t.identifier!==fallbackTouchId)return;
+ fallbackTouchId=null;releaseStick();
+}
+touchStick.addEventListener('touchend',releaseFallbackStick,{passive:false});
+touchStick.addEventListener('touchcancel',releaseFallbackStick,{passive:false});
+
+const touchAttack=document.getElementById('mobileAttack');
+touchAttack.addEventListener('touchstart',e=>{e.preventDefault();attackHeld=true;attack();},{passive:false});
+touchAttack.addEventListener('touchend',e=>{e.preventDefault();attackHeld=false;},{passive:false});
+touchAttack.addEventListener('touchcancel',()=>attackHeld=false);
+const touchPause=document.getElementById('mobilePause');
+touchPause.addEventListener('touchstart',e=>{e.preventDefault();togglePause();},{passive:false});
+document.getElementById('slotSword').addEventListener('click',()=>selectSlot('sword'));
+document.getElementById('slotBow').addEventListener('click',()=>selectSlot('bow'));
+document.getElementById('slotStrength').addEventListener('click',()=>selectSlot('strength'));
+document.getElementById('slotHeal').addEventListener('click',()=>selectSlot('heal'));
+const touchInteract=document.getElementById('mobileInteract');
+touchInteract.addEventListener('touchstart',e=>{e.preventDefault();interact();},{passive:false});
+
+}
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+</script>
+</body>
+</html>

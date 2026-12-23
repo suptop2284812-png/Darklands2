@@ -1,0 +1,6 @@
+{
+  "appId": "com.darklands.game",
+  "appName": "Darklands",
+  "webDir": "game",
+  "server": { "androidScheme": "https" }
+}
