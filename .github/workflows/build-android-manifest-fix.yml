@@ -1,0 +1,87 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Verify Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          test -d "$ANDROID_HOME"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Repair Android XML namespaces and set landscape
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import xml.etree.ElementTree as ET
+
+          android_dir = Path("android")
+          android_ns = 'http://schemas.android.com/apk/res/android'
+
+          for manifest in android_dir.rglob("*.xml"):
+              text = manifest.read_text(encoding="utf-8")
+              # If an XML file uses android: attributes, its root element must
+              # declare the android namespace.
+              if "android:" in text and "xmlns:android=" not in text:
+                  text = re.sub(
+                      r"<(manifest|application|permission|uses-permission)\\b",
+                      lambda m: m.group(0) + f' xmlns:android="{android_ns}"',
+                      text,
+                      count=1
+                  )
+
+              if manifest.as_posix().endswith("android/app/src/main/AndroidManifest.xml"):
+                  # Set launcher activity to landscape without reserializing XML.
+                  text = re.sub(
+                      r'(<activity\\b[^>]*)(>)',
+                      lambda m: m.group(1) + ' android:screenOrientation="landscape"' + m.group(2)
+                      if 'android:screenOrientation=' not in m.group(1) else m.group(0),
+                      text,
+                      count=1
+                  )
+
+              manifest.write_text(text, encoding="utf-8")
+
+              # Validate every XML file before Gradle runs.
+              ET.fromstring(text)
+
+          print("Android XML manifests checked and repaired.")
+          PY
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Darklands-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
