@@ -29,7 +29,12 @@ button:hover{background:#806039}
 .upgrades{display:flex;flex-direction:column;gap:8px;margin-top:18px}
 .upgrades button{text-align:left}
 .small{font-size:12px;color:#988d76}
-#levelup,#gameover{display:none}
+#levelup,#gameover,#settingsMenu{display:none}
+#settingsMenu{max-height:88vh;overflow:auto}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0;text-align:left;color:#e5d7b8}
+.setting-row input[type=range]{width:48%;accent-color:#c49b58}
+.setting-value{min-width:42px;text-align:right;color:#d8b76d;font:13px Arial}
+.settings-note{font-size:12px;color:#a89c83;margin-top:12px}
 #soulsInventory{position:fixed;right:18px;bottom:18px;width:174px;height:174px;z-index:4;pointer-events:none}
 .inv-slot{position:absolute;width:62px;height:62px;margin:0;padding:3px;border:2px solid #8a7958;background:linear-gradient(145deg,#2c3029,#090d0d);box-shadow:0 3px 12px #000b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;pointer-events:auto;touch-action:manipulation}
 .inv-slot.selected{border-color:#e5c16e;box-shadow:0 0 12px #d4a84e88}
@@ -145,6 +150,59 @@ button:hover{background:#806039}
  #soulsInventory .slot-icon{font-size:30px!important;line-height:35px!important}
 }
 
+
+/* Mobile layout: keep HUD, inventory and touch controls in separate zones. */
+@media (pointer:coarse),(max-width:760px){
+ html,body{height:100%;height:100dvh}
+ #hud{top:max(5px,env(safe-area-inset-top));left:max(5px,env(safe-area-inset-left));transform:none;width:48vw;max-width:210px}
+ #hud .panel{padding:5px 7px}
+ #hud .title{font-size:14px;letter-spacing:1px}
+ #hud .stat{font-size:11px;margin-top:3px}
+ #hud .bar{width:clamp(88px,34vw,145px);height:8px}
+ #enemyInfo{top:max(5px,env(safe-area-inset-top));right:max(5px,env(safe-area-inset-right));left:auto;width:42vw;max-width:175px;min-width:0;padding:5px 7px;font-size:10px;overflow-wrap:anywhere}
+ #mobileControls{height:132px;bottom:max(8px,env(safe-area-inset-bottom))}
+ #stick{width:108px;height:108px;left:max(12px,env(safe-area-inset-left))}
+ #stickKnob{width:46px;height:46px;left:29px;top:29px}
+ #mobileAttack{width:70px;height:70px;right:max(14px,env(safe-area-inset-right));bottom:8px}
+ #mobilePause{right:max(24px,env(safe-area-inset-right));bottom:88px;width:42px;height:42px}
+ #mobileInteract{right:max(92px,calc(env(safe-area-inset-right) + 88px));bottom:18px;max-width:30vw;white-space:normal}
+ #soulsInventory{left:50%!important;right:auto!important;bottom:calc(140px + env(safe-area-inset-bottom))!important;width:204px!important;height:204px!important;transform:translateX(-50%) scale(.66)!important;transform-origin:bottom center!important}
+ #toast{top:43%;max-width:88vw;text-align:center;font-size:18px}
+ #overlay{overflow-y:auto;align-items:center;padding: max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
+ .modal{max-height:calc(100dvh - 24px);overflow-y:auto;width:min(460px,96vw);padding:16px 12px}
+ #shop{width:min(760px,96vw);max-height:calc(100dvh - 24px);padding:12px}
+ .shop-head{position:sticky;top:-12px;background:#171b17;z-index:2;padding:4px 0}
+ .shop-grid{grid-template-columns:1fr;gap:8px;margin:10px 0}
+ .shop-item{grid-template-columns:58px minmax(0,1fr);column-gap:8px;padding:8px}
+ .weapon-icon{width:58px;height:78px}
+ .weapon-icon svg{width:52px;height:70px}
+ .shop-item h3{font-size:15px}
+ .shop-item p{font-size:11px}
+ #shopClose{position:sticky;bottom:0;z-index:2;width:100%;margin:8px 0 0}
+}
+@media (pointer:coarse) and (max-height:650px){
+ #soulsInventory{bottom:calc(118px + env(safe-area-inset-bottom))!important;transform:translateX(-50%) scale(.52)!important}
+ #mobileControls{height:112px}
+ #stick{width:94px;height:94px}
+ #stickKnob{left:24px;top:24px;width:42px;height:42px}
+ #mobileAttack{width:62px;height:62px}
+ #mobilePause{bottom:76px}
+ #hud .stat:nth-of-type(n+3){display:none}
+}
+
+
+.keybinds{margin:18px 0 12px;text-align:left;border-top:1px solid #554832;padding-top:12px}
+.keybinds h2{font-size:17px;margin:6px 0 10px;color:#e5d7b8}
+.keybind-profile{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px;color:#d9c9a8;font-size:13px}
+.keybind-profile select{max-width:58%;background:#24251f;color:#f0dfb8;border:1px solid #806b45;padding:7px;border-radius:6px}
+.keybind-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:6px 0;color:#d9c9a8;font-size:13px}
+.keybind-row button{min-width:105px;margin:0;padding:8px 10px;font-size:12px}
+.keybind-row button.listening{background:#9a6b27;color:#fff}
+.keybind-actions{display:flex;gap:8px;margin-top:10px}
+.keybind-actions button{flex:1;margin:0;padding:9px 5px;font-size:11px}
+.keybind-hint{font-size:11px;color:#a89c83;line-height:1.4;margin:8px 0}
+@media(max-width:420px){.keybind-row{font-size:12px}.keybind-row button{min-width:92px;padding:7px 5px}.keybinds h2{font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -169,13 +227,13 @@ button:hover{background:#806039}
 </div>
 
 <div id="controls">
- WASD / СТРЕЛКИ — движение | ПРОБЕЛ / ЛКМ — атака | ESC / F9 — пауза
+ WASD / СТРЕЛКИ — движение | ПРОБЕЛ / ЛКМ — атака / выпить выбранное зелье | ESC / F9 — пауза
 </div>
 <div id="soulsInventory" aria-label="Инвентарь">
- <button class="inv-slot inv-top" id="slotHeal" title="4 / X — Зелье лечения"><span class="slot-key">4 / X</span><span class="slot-icon">✚</span><b id="healCount">0</b></button>
+ <button class="inv-slot inv-top" id="slotHeal" title="4 / X — выбрать зелье лечения; ЛКМ — выпить"><span class="slot-key">4 / X</span><span class="slot-icon">✚</span><b id="healCount">0</b></button>
  <button class="inv-slot inv-left selected" id="slotSword" title="1 — Меч"><span class="slot-key">1</span><span class="slot-icon">⚔</span><b id="swordName">Меч</b></button>
  <button class="inv-slot inv-right" id="slotBow" title="2 — Лук"><span class="slot-key">2</span><span class="slot-icon">🏹</span><b id="arrowCount">0</b></button>
- <button class="inv-slot inv-bottom" id="slotStrength" title="3 / Z — Зелье силы"><span class="slot-key">3 / Z</span><span class="slot-icon">♜</span><b id="strengthCount">0</b></button>
+ <button class="inv-slot inv-bottom" id="slotStrength" title="3 / Z — выбрать зелье силы; ЛКМ — выпить"><span class="slot-key">3 / Z</span><span class="slot-icon">♜</span><b id="strengthCount">0</b></button>
 </div>
 <div id="toast"></div>
 <div id="mobileControls">
@@ -196,7 +254,7 @@ button:hover{background:#806039}
    <div class="menu-sub">ОРДА ТЕНЕЙ</div>
    <div class="menu-copy">Древние земли погрузились во тьму. Орды вышли из своих убежищ, а старые королевства пали.</div>
    <button class="menu-play" id="playButton" type="button">▶ &nbsp; ИГРАТЬ</button>
-   <div class="menu-hint">WASD / стрелки — движение · ПРОБЕЛ — атака<br>Подойди к лавке и нажми E, чтобы открыть торговца.</div>
+   <div class="menu-hint">WASD / стрелки — движение · ПРОБЕЛ / ЛКМ — атака или выпить выбранное зелье<br>Подойди к лавке и нажми E, чтобы открыть торговца.</div>
   </div>
  </div>
 
@@ -221,7 +279,24 @@ button:hover{background:#806039}
   <h1>ПАУЗА</h1>
   <p>Передохни, воин. Тьма подождёт.</p>
   <button onclick="resumeGame()">▶ ПРОДОЛЖИТЬ</button>
+  <button onclick="openSettings()">⚙ НАСТРОЙКИ</button>
   <button onclick="restartGame()">↻ НАЧАТЬ ЗАНОВО</button>
+ </div>
+ <div class="modal" id="settingsMenu">
+  <h1>НАСТРОЙКИ</h1>
+  <p>Настрой громкость музыки и звуков игры.</p>
+  <label class="setting-row"><span>Музыка</span><input id="musicVolume" type="range" min="0" max="100" value="35"><span class="setting-value" id="musicValue">35%</span></label>
+  <label class="setting-row"><span>Фоновые звуки</span><input id="ambienceVolume" type="range" min="0" max="100" value="45"><span class="setting-value" id="ambienceValue">45%</span></label>
+  <label class="setting-row"><span>Эффекты и сражения</span><input id="sfxVolume" type="range" min="0" max="100" value="75"><span class="setting-value" id="sfxValue">75%</span></label>
+  <div class="settings-note">Громкость сохраняется на этом устройстве. Звук включится после первого нажатия.</div>
+  <section class="keybinds">
+   <h2>⌨ УПРАВЛЕНИЕ</h2>
+   <label class="keybind-profile"><span>Профиль игрока</span><select id="keybindProfile" onchange="switchKeybindProfile(this.value)"><option value="1">Игрок 1</option><option value="2">Игрок 2</option><option value="3">Игрок 3</option></select></label>
+   <div id="keybindRows"></div>
+   <div class="keybind-actions"><button onclick="resetKeybinds()">ПО УМОЛЧАНИЮ</button><button onclick="clearKeybinds()">СБРОСИТЬ ПРОФИЛЬ</button></div>
+   <p class="keybind-hint" id="keybindHint">Нажми кнопку рядом с действием, затем нужную клавишу. Профили сохраняются отдельно на этом устройстве.</p>
+  </section>
+  <button onclick="closeSettings()">ГОТОВО</button>
  </div>
  <div class="modal" id="shop">
   <div class="shop-head"><div><h1>ЛАВКА ОРУЖЕЙНИКА</h1><p class="small">Выбери клинок, который изменит твой стиль боя.</p></div><div class="shop-balance">◉ <b id="shopCoins">0</b></div></div>
@@ -234,6 +309,85 @@ button:hover{background:#806039}
 <script>
 const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d');
+
+// Процедурный оригинальный саундтрек и звуковые эффекты Darklands.
+// Звук генерируется Web Audio API — внешние аудиофайлы не нужны.
+const audioPrefs={music:35,ambience:45,sfx:75};
+try{Object.assign(audioPrefs,JSON.parse(localStorage.getItem('darklandsAudioPrefs')||'{}'));}catch(e){}
+let audioCtx=null,musicBus=null,ambienceBus=null,sfxBus=null,musicNodes=[],ambienceNodes=[];
+function ensureAudio(){
+ if(audioCtx)return;
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ audioCtx=new AC();musicBus=audioCtx.createGain();ambienceBus=audioCtx.createGain();sfxBus=audioCtx.createGain();
+ musicBus.connect(audioCtx.destination);ambienceBus.connect(audioCtx.destination);sfxBus.connect(audioCtx.destination);
+ applyAudioPrefs();startDarkMusic();startAmbience();
+}
+function applyAudioPrefs(){
+ if(!audioCtx)return;
+ const now=audioCtx.currentTime;
+ musicBus.gain.setTargetAtTime(audioPrefs.music/100*.24,now,.08);
+ ambienceBus.gain.setTargetAtTime(audioPrefs.ambience/100*.18,now,.08);
+ sfxBus.gain.setTargetAtTime(audioPrefs.sfx/100*.32,now,.04);
+}
+function saveAudioPrefs(){try{localStorage.setItem('darklandsAudioPrefs',JSON.stringify(audioPrefs));}catch(e){}applyAudioPrefs();}
+function startDarkMusic(){
+ if(!audioCtx||musicNodes.length)return;
+ // Тёмная оригинальная атмосферная композиция: низкий дрон, диссонантные обертоны и медленный пульс.
+ [55,82.41,110.0,164.81].forEach((hz,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();o.type=i===1?'sawtooth':'triangle';o.frequency.value=hz;o.detune.value=(i%2? -7:6);f.type='lowpass';f.frequency.value= i===1?260:420;g.gain.value=i===0?.34:.12;o.connect(f);f.connect(g);g.connect(musicBus);o.start();musicNodes.push(o,g,f);});
+ const lfo=audioCtx.createOscillator(),lg=audioCtx.createGain();lfo.frequency.value=.11;lg.gain.value=.07;lfo.connect(lg);lg.connect(musicBus.gain);lfo.start();musicNodes.push(lfo,lg);
+}
+function startAmbience(){
+ if(!audioCtx||ambienceNodes.length)return;
+ const length=audioCtx.sampleRate*3,buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*.22;
+ const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();src.buffer=buffer;src.loop=true;filter.type='lowpass';filter.frequency.value=360;gain.gain.value=.16;src.connect(filter);filter.connect(gain);gain.connect(ambienceBus);src.start();
+ const wind=audioCtx.createOscillator(),wg=audioCtx.createGain();wind.type='sine';wind.frequency.value=42;wg.gain.value=.12;wind.connect(wg);wg.connect(ambienceBus);wind.start();
+ ambienceNodes.push(src,filter,gain,wind,wg);
+}
+function tone(freq,duration,type='sine',volume=.25,slide=0,bus=sfxBus){
+ if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,freq+slide),audioCtx.currentTime+duration);g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(bus);o.start();o.stop(audioCtx.currentTime+duration+.02);
+}
+function noiseBurst(duration=.16,volume=.3,filterFreq=1400){
+ if(!audioCtx)return;const n=Math.floor(audioCtx.sampleRate*duration),b=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ const src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=filterFreq;g.gain.value=volume;src.connect(f);f.connect(g);g.connect(sfxBus);src.start();
+}
+function playSfx(kind){ensureAudio();if(!audioCtx)return;if(audioCtx.state==='suspended')audioCtx.resume();
+ if(kind==='sword'){noiseBurst(.18,.48,2200);tone(210,.14,'sawtooth',.16,-130);}
+ else if(kind==='hit'){noiseBurst(.12,.42,900);tone(95,.12,'square',.12,-45);}
+ else if(kind==='enemy'){tone(115,.28,'sawtooth',.13,-55);noiseBurst(.22,.16,480);}
+ else if(kind==='kill'){tone(330,.12,'triangle',.18,140);tone(190,.22,'sine',.13,-90);}
+ else if(kind==='button'){tone(520,.055,'square',.09,100);}
+ else if(kind==='arrow'){noiseBurst(.12,.25,2600);tone(420,.09,'triangle',.1,-160);}
+ else if(kind==='coin'){
+  // Короткий звонкий звук подбора монеты.
+  tone(880,.09,'sine',.16,180);
+  tone(1320,.13,'sine',.12,120);
+ }
+}
+
+// Персональные клавиши: отдельный локальный набор для каждого профиля игрока.
+const DEFAULT_BINDINGS={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',attack:'KeyF',jump:'Space',interact:'KeyE',sword:'Digit1',bow:'Digit2',strength:'Digit3',heal:'Digit4',pause:'Escape'};
+const BIND_ACTIONS=[['up','Движение вверх'],['down','Движение вниз'],['left','Движение влево'],['right','Движение вправо'],['attack','Атака'],['jump','Прыжок'],['interact','Действие / подобрать'],['sword','Слот: меч'],['bow','Слот: лук'],['strength','Слот: сила'],['heal','Слот: лечение'],['pause','Пауза']];
+let activeBindProfile='1',keyBindings={...DEFAULT_BINDINGS},listeningBind=null;
+const KEY_LABELS={Space:'ПРОБЕЛ',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Escape:'ESC',ShiftLeft:'ЛЕВЫЙ SHIFT',ShiftRight:'ПРАВЫЙ SHIFT',ControlLeft:'ЛЕВЫЙ CTRL',ControlRight:'ПРАВЫЙ CTRL',AltLeft:'ЛЕВЫЙ ALT',AltRight:'ПРАВЫЙ ALT'};
+function keyLabel(code){if(KEY_LABELS[code])return KEY_LABELS[code];if(/^Key[A-Z]$/.test(code))return code.slice(3);if(/^Digit[0-9]$/.test(code))return code.slice(5);if(/^Numpad[0-9]$/.test(code))return 'NUM '+code.slice(6);return code.replace('Arrow','');}
+function loadKeybindProfile(profile){activeBindProfile=String(profile);try{const saved=JSON.parse(localStorage.getItem('darklands_keybinds_player_'+activeBindProfile)||'null');keyBindings={...DEFAULT_BINDINGS,...(saved||{})};}catch(_){keyBindings={...DEFAULT_BINDINGS};}}
+function saveKeybindProfile(){try{localStorage.setItem('darklands_keybinds_player_'+activeBindProfile,JSON.stringify(keyBindings));}catch(_){}}
+function renderKeybindRows(){const root=document.getElementById('keybindRows');if(!root)return;root.innerHTML='';for(const [action,label] of BIND_ACTIONS){const row=document.createElement('div');row.className='keybind-row';const name=document.createElement('span');name.textContent=label;const btn=document.createElement('button');btn.type='button';btn.textContent=listeningBind===action?'НАЖМИ КЛАВИШУ':keyLabel(keyBindings[action]);if(listeningBind===action)btn.classList.add('listening');btn.addEventListener('click',()=>{listeningBind=action;renderKeybindRows();const hint=document.getElementById('keybindHint');if(hint)hint.textContent='Нажми клавишу для действия «'+label+'». ESC отменяет переназначение.';});row.append(name,btn);root.appendChild(row);}}
+function switchKeybindProfile(profile){listeningBind=null;loadKeybindProfile(profile);renderKeybindRows();}
+function resetKeybinds(){keyBindings={...DEFAULT_BINDINGS};saveKeybindProfile();listeningBind=null;renderKeybindRows();const hint=document.getElementById('keybindHint');if(hint)hint.textContent='Стандартное управление восстановлено для этого профиля.';}
+function clearKeybinds(){try{localStorage.removeItem('darklands_keybinds_player_'+activeBindProfile);}catch(_){}resetKeybinds();}
+function captureKeybind(e){if(!listeningBind)return false;e.preventDefault();e.stopImmediatePropagation();if(e.code==='Escape'){listeningBind=null;renderKeybindRows();return true;}const duplicate=Object.keys(keyBindings).find(k=>k!==listeningBind&&keyBindings[k]===e.code);if(duplicate){const hint=document.getElementById('keybindHint');if(hint)hint.textContent='Эта клавиша уже назначена. Выбери другую.';return true;}keyBindings[listeningBind]=e.code;saveKeybindProfile();listeningBind=null;renderKeybindRows();const hint=document.getElementById('keybindHint');if(hint)hint.textContent='Назначение сохранено автоматически.';return true;}
+function actionForKey(code){return Object.keys(keyBindings).find(action=>keyBindings[action]===code)||null;}
+function movementAction(code){for(const action of ['up','down','left','right'])if(keyBindings[action]===code)return action;const arrows={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};return arrows[code]||null;}
+function initKeybinds(){const sel=document.getElementById('keybindProfile');if(sel){loadKeybindProfile(sel.value||'1');renderKeybindRows();}}
+
+function syncSettingsUI(){for(const key of ['music','ambience','sfx']){const el=document.getElementById(key+'Volume'),val=document.getElementById(key+'Value');if(el&&val){el.value=audioPrefs[key];val.textContent=audioPrefs[key]+'%';}}}
+function openSettings(){ensureAudio();showOnly('settingsMenu');syncSettingsUI();renderKeybindRows();}
+function closeSettings(){showOnly('pauseMenu');}
+for(const key of ['music','ambience','sfx']){document.addEventListener('input',e=>{if(e.target&&e.target.id===key+'Volume'){audioPrefs[key]=Number(e.target.value);const v=document.getElementById(key+'Value');if(v)v.textContent=audioPrefs[key]+'%';saveAudioPrefs();}},true);}
+document.addEventListener('click',e=>{if(e.target.closest('button'))playSfx('button');},true);
+
 
 let W,H,DPR;
 const WORLD={w:2400,h:1800};
@@ -314,6 +468,7 @@ function resize(){
 addEventListener('resize',resize);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
 addEventListener('orientationchange',()=>setTimeout(resize,250));
+initKeybinds();
 resize();
 
 function equipWeapon(id){
@@ -340,8 +495,8 @@ function selectSlot(slot){
   if(!ownedWeapons.includes('bow')){showToast('Сначала купи лук в лавке');return;}
   activeSlot='bow';showToast('Лук готов · стрелы: '+arrows);
  }
- if(slot==='heal'){activeSlot='heal';useHeal();}
- if(slot==='strength'){activeSlot='strength';useStrength();}
+ if(slot==='heal'){activeSlot='heal';showToast('Зелье лечения в руке · ЛКМ — выпить');}
+ if(slot==='strength'){activeSlot='strength';showToast('Зелье силы в руке · ЛКМ — выпить');}
  updateInventory();
 }
 function equipSword(id){
@@ -419,7 +574,7 @@ function closeShop(){
 
 
 function showOnly(id){
- for(const name of ['start','levelup','gameover','shop','pauseMenu']){
+ for(const name of ['start','levelup','gameover','shop','pauseMenu','settingsMenu']){
   document.getElementById(name).style.display=name===id?'block':'none';
  }
  document.getElementById('overlay').style.display='flex';
@@ -525,22 +680,24 @@ function spawnEnemy(){
 
  let t;
  const roll=Math.random();
- if(roll<.17){
-  t='goblin';
- }else if(roll<.31){
-  t='wolf';
- }else if(roll<.56){
-  t='skeleton';
- }else if(roll<.68){
-  t='orc';
- }else if(roll<.77){
-  t='mage';
- }else if(roll<.85){
-  t='shaman';
- }else if(roll<.93){
-  t='knight';
+ // Дальняя атака встречается примерно у 1 моба из 15.
+ if(roll<1/15){
+  t=Math.random()<.5?'mage':'shaman';
  }else{
-  t='brute';
+  const commonRoll=(roll-1/15)/(14/15);
+  if(commonRoll<.17/.84){
+   t='goblin';
+  }else if(commonRoll<.31/.84){
+   t='wolf';
+  }else if(commonRoll<.56/.84){
+   t='skeleton';
+  }else if(commonRoll<.68/.84){
+   t='orc';
+  }else if(commonRoll<.76/.84){
+   t='knight';
+  }else{
+   t='brute';
+  }
  }
 
  const def=types[t];
@@ -556,6 +713,7 @@ function spawnEnemy(){
 
  const multiplier=1;
 
+ if(Math.random()<.28)playSfx('enemy');
  enemies.push({
   type:t,x,y,r:def.r,
   hp:def.hp*multiplier,
@@ -601,6 +759,7 @@ function maybeSpawnBoss(){
  }
 }
 function startGame(){
+ ensureAudio();if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
  manualPause=false;
  reset();
  document.getElementById('overlay').style.display='none';
@@ -785,7 +944,10 @@ function shootArrow(){
 // =======================
 
 function attack(){
- if(!running||paused||attackTimer>0)return;
+ if(!running||paused)return;
+ if(activeSlot==='heal'){useHeal();return;}
+ if(activeSlot==='strength'){useStrength();return;}
+ if(attackTimer>0)return;
  if(activeSlot==='bow'){shootArrow();return;}
  if(activeSlot!=='sword'){return;}
  // На телефоне автоматически доворачиваемся к ближайшему врагу в пределах видимости.
@@ -795,6 +957,7 @@ function attack(){
   if(target)player.face=Math.atan2(target.y-player.y,target.x-player.x);
  }
  attackTimer=player.attackCooldown;
+ playSfx(activeSlot==='bow'?'arrow':'sword');
  attackWindup=clamp(player.attackCooldown*.62,.24,.95);
  attackAnim=attackWindup;
  attackHit=false;
@@ -804,6 +967,7 @@ function attack(){
 function killEnemy(e){
  if(!enemies.includes(e))return;
  kills++;
+ playSfx('kill');
  const loot=Math.floor(rand(3,8)+(e.type==='orc'?3:0)+(e.type==='apostle'?90:0));
  coinsOnGround.push({x:e.x,y:e.y,value:loot,life:45,phase:rand(0,6)});
  if(e.type==='apostle'){
@@ -843,6 +1007,7 @@ function performSwordHit(){
    let baseDamage=player.damage*(strengthBuff>0?1.4:1);let damage=critical?Math.round(baseDamage*1.8):baseDamage;
 
    e.hp-=damage;
+   playSfx('hit');
    e.hit=.18;
 
    // Отбрасывание врага
@@ -1014,7 +1179,13 @@ function updateProjectiles(dt){
 // ВРАГИ
 // =======================
 
+function enemyVisibleOnScreen(e){
+ const left=camX,top=camY,right=camX+W,bottom=camY+H;
+ return e.x+e.r>=left&&e.x-e.r<=right&&e.y+e.r>=top&&e.y-e.r<=bottom;
+}
+
 function updateEnemies(dt){
+ const mobileViewport=isTouchDevice();
  for(const e of enemies){
   e.phase+=dt*5;
   e.hit=Math.max(0,e.hit-dt);
@@ -1028,7 +1199,7 @@ function updateEnemies(dt){
 
   if(e.type==='apostle'){
    if(d>105)moveWithAvoidance(e,dx/(d||1),dy/(d||1),dt);
-   if(d<520&&e.shoot<=0){
+   if(d<520&&e.shoot<=0&&(!mobileViewport||enemyVisibleOnScreen(e))){
     const ang=Math.atan2(dy,dx),v=3.35;
     projectiles.push({x:e.x,y:e.y,vx:Math.cos(ang)*v,vy:Math.sin(ang)*v,life:2.8,r:9,damage:e.damage*.55,bossBolt:true});
     e.shoot=3.1;
@@ -1041,7 +1212,7 @@ function updateEnemies(dt){
    // Маг и шаман держат дистанцию, но обходит препятствия, а не упирается в них.
    if(d<150)moveWithAvoidance(e,-dx/(d||1),-dy/(d||1),dt);
    else if(d>260)moveWithAvoidance(e,dx/(d||1),dy/(d||1),dt);
-   if(d<500&&e.shoot<=0){shootMagic(e);e.shoot=e.type==='shaman'?2.8:2.3;}
+   if(d<500&&e.shoot<=0&&(!mobileViewport||enemyVisibleOnScreen(e))){shootMagic(e);e.shoot=e.type==='shaman'?2.8:2.3;}
   }else if(d>e.r+player.r+4){
    moveWithAvoidance(e,dx/(d||1),dy/(d||1),dt);
   }
@@ -1126,7 +1297,7 @@ function update(dt){
   if(dist(c,player)<player.r+22){
    if(c.potion)pickupPotion(c.potion);
    else if(c.legendary){activeWeapon='legendary';equipWeapon('legendary');activeSlot='sword';showToast('Легендарный клинок получен!');}
-   else coins+=c.value;
+   else {coins+=c.value;if(c.value>0)playSfx('coin');}
    if(!c.potion&&!c.legendary&&c.value>0)floating.push({x:c.x,y:c.y-18,text:'+'+c.value+' монет',life:.8,color:'#f0cf69'});
    c.life=0;
   }
@@ -1152,7 +1323,7 @@ function update(dt){
   if(spawnTimer<=0){
    spawnEnemy();
    // Не слишком быстрое появление мобов.
-   spawnTimer=1.65;
+   spawnTimer=1.8;
   }
  }
 
@@ -1382,8 +1553,25 @@ function drawPlayer(){
  ctx.fillStyle='#d4a84e';
  ctx.fillRect(5,2,4,8);
 
- // Анимация меча
+ // Предмет в руке ориентирован по направлению взгляда.
  ctx.rotate(p.face);
+ if(activeSlot==='heal'||activeSlot==='strength'){
+  const potionColor=activeSlot==='heal'?'#c83d42':'#9a4bd0';
+  ctx.save();
+  ctx.translate(17,5);
+  ctx.rotate(-.18);
+  // Горлышко, пробка и стеклянная колба.
+  ctx.fillStyle='#6b5134';ctx.fillRect(-5,-19,10,7);
+  ctx.fillStyle='#d9c18a';ctx.fillRect(-6,-22,12,4);
+  ctx.fillStyle=potionColor;ctx.strokeStyle='#e5d3a6';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-5,-12);ctx.lineTo(-9,-5);ctx.lineTo(-8,12);
+  ctx.quadraticCurveTo(0,19,8,12);ctx.lineTo(9,-5);ctx.lineTo(5,-12);ctx.closePath();
+  ctx.fill();ctx.stroke();
+  ctx.fillStyle='#f6e8c2';ctx.globalAlpha=.7;ctx.fillRect(-5,-5,2,10);ctx.globalAlpha=1;
+  ctx.restore();
+  ctx.restore();
+  return;
+ }
 
  let swinging=attackAnim>0;
  if(swinging){
@@ -1759,40 +1947,22 @@ function loop(time){
 // =======================
 
 addEventListener('keydown',e=>{
- if(e.code==='F1'&&!e.repeat){
-  e.preventDefault();godMode=!godMode;showToast(godMode?'БЕССМЕРТИЕ ВКЛЮЧЕНО':'БЕССМЕРТИЕ ВЫКЛЮЧЕНО');return;
- }
- if(e.code==='F2'&&!e.repeat){
-  e.preventDefault();if(running&&!paused){xp=xpNeed;gainXP(0);}return;
- }
- if(e.code==='F3'&&!e.repeat){
-  e.preventDefault();if(running){coins+=100;updateHUD();showToast('+100 МОНЕТ');}return;
- }
- if(e.code==='Escape'||e.code==='F9'){
-  e.preventDefault();if(!e.repeat)togglePause();return;
- }
- if(movementCodes[e.code]){
-  keys[movementCodes[e.code]]=true;
-  e.preventDefault();
- }
-
- if(e.code==='Space'){
-  e.preventDefault();
-  if(!e.repeat)jump();
- }
- if(e.code==='KeyE'&&!e.repeat){e.preventDefault();interact();}
- if(!e.repeat){
-  if(e.code==='Digit1'||e.code==='Numpad1')selectSlot('sword');
-  if(e.code==='Digit2'||e.code==='Numpad2')selectSlot('bow');
-  if(e.code==='Digit3'||e.code==='Numpad3'||e.code==='KeyZ')selectSlot('strength');
-  if(e.code==='Digit4'||e.code==='Numpad4'||e.code==='KeyX')selectSlot('heal');
- }
+ if(listeningBind){captureKeybind(e);return;}
+ if(e.code==='F1'&&!e.repeat){e.preventDefault();godMode=!godMode;showToast(godMode?'БЕССМЕРТИЕ ВКЛЮЧЕНО':'БЕССМЕРТИЕ ВЫКЛЮЧЕНО');return;}
+ if(e.code==='F2'&&!e.repeat){e.preventDefault();if(running&&!paused){xp=xpNeed;gainXP(0);}return;}
+ if(e.code==='F3'&&!e.repeat){e.preventDefault();if(running){coins+=100;updateHUD();showToast('+100 МОНЕТ');}return;}
+ if(e.code==='Escape'||e.code===keyBindings.pause){e.preventDefault();if(!e.repeat){const shop=document.getElementById('shop');if(shop&&shop.style.display==='block')closeShop();else togglePause();}return;}
+ const move=movementAction(e.code);if(move){keys[move]=true;e.preventDefault();}
+ const action=actionForKey(e.code);
+ if(action==='attack'){e.preventDefault();if(!e.repeat){attackHeld=true;attack();}}
+ if(action==='jump'){e.preventDefault();if(!e.repeat)jump();}
+ if(action==='interact'){e.preventDefault();if(!e.repeat)interact();}
+ if(!e.repeat){if(action==='sword')selectSlot('sword');if(action==='bow')selectSlot('bow');if(action==='strength')selectSlot('strength');if(action==='heal')selectSlot('heal');}
 },true);
 
 addEventListener('keyup',e=>{
- if(movementCodes[e.code]){
-  keys[movementCodes[e.code]]=false;
- }
+ const move=movementAction(e.code);if(move)keys[move]=false;
+ if(actionForKey(e.code)==='attack')attackHeld=false;
 });
 
 // Если пользователь переключился на другую вкладку,
@@ -1895,6 +2065,7 @@ const touchInteract=document.getElementById('mobileInteract');
 touchInteract.addEventListener('touchstart',e=>{e.preventDefault();interact();},{passive:false});
 
 }
+syncSettingsUI();
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
